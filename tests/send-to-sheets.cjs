@@ -12,6 +12,7 @@ async function main() {
   const tbody = { querySelectorAll: () => rows, addEventListener() {} };
   let success = 0, payload;
   const stored = new Map();
+  stored.set('couture:last-submission', JSON.stringify({serialized:JSON.stringify({rows:[['Tissu','00123','140','150','8.99','5,99']],total:'8.99 €',tenue:'Kimono'}),id:'legacy-submission-id-0001'}));
   const context = vm.createContext({
     crypto, localStorage: { getItem: k => stored.get(k), setItem: (k, v) => stored.set(k, v) },
     console: { error() {} }, alert: message => { if (message.includes('succès')) success++; },
@@ -33,6 +34,7 @@ async function main() {
   assert.equal(success, 1);
   assert.equal(elements.openSheet.hidden, false);
   assert.deepEqual(payload.rows[0], ['Tissu', '00123', '140', '150', '8.99', '5,99']);
+  assert.equal(payload.requestId,'legacy-submission-id-0001','Un ancien envoi sans date conserve son identifiant après la mise à jour');
   assert.equal(server.cells[6][4], 8.99);
   assert.equal(server.cells[6][5], 5.99);
   const firstId = payload.requestId;
