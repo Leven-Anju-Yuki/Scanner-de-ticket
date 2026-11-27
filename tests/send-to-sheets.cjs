@@ -6,6 +6,8 @@ const { harness } = require('./apps-script.cjs');
 async function main() {
   const server = harness();
   let rows = [{ children: ['Tissu', '00123', '140', '150', '5,99', ''].map(textContent => ({ textContent })), dataset: {} }];
+  const element = () => ({children:[],appendChild(child){this.children.push(child);return child;}});
+  rows[0].children.push(element());
   const elements = { totalPrice: {}, sendToSheet: { disabled: false }, saveStatus: {}, openSheet: { hidden: true } };
   const tbody = { querySelectorAll: () => rows, addEventListener() {} };
   let success = 0, payload;
@@ -14,6 +16,7 @@ async function main() {
     crypto, localStorage: { getItem: k => stored.get(k), setItem: (k, v) => stored.set(k, v) },
     console: { error() {} }, alert: message => { if (message.includes('succès')) success++; },
     document: {
+      createElement: element,
       getElementById: id => id === 'ticketTable' ? { querySelector: () => tbody } : elements[id],
       querySelector: selector => selector === '.tenue-title' ? { textContent: 'Kimono' } : { addEventListener() {} }
     },

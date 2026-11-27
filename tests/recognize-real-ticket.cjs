@@ -9,7 +9,8 @@ async function main(){
   const chosen=score(sparse.data)>=score(standard.data)?sparse.data:standard.data;
   const receipt=ctx.parseReceipt(chosen.text,chosen.confidence);
   assert.equal(receipt.articles.length,6);assert.equal(Math.round(receipt.articles.reduce((n,a)=>n+Number(a.prix||0),0)*100),9038);
-  console.log(JSON.stringify({articles:receipt.articles.length,total:90.38,confiance:chosen.confidence,articlesAVerifier:receipt.articles.filter(a=>a.warnings.length).length}));
+  const purchase=ctx.parseReceiptDate(chosen.text);assert.equal(purchase.date,'2025-11-05');
+  console.log(JSON.stringify({articles:receipt.articles.length,total:90.38,date:purchase.date,dateAVerifier:purchase.warning,confiance:chosen.confidence,articlesAVerifier:receipt.articles.filter(a=>a.warnings.length).length}));
   console.log('OK : photo réelle → OCR → six articles et 90,38 euros. Les champs incertains restent à corriger.');
  }finally{await worker.terminate();}
 }main().catch(e=>{console.error(e.message);process.exitCode=1;});

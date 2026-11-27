@@ -9,6 +9,16 @@ function readNumber(value) {
 function toCents(value) {
   return Math.round((value + Number.EPSILON * Math.max(1, Math.abs(value))) * 100);
 }
+function setPurchaseDate(row, value) {
+  row.dataset.purchaseDate = value || '';
+  let label = Array.from(row.children[6].children).find(el => el.className === 'purchase-date');
+  if (!label) {
+    label = document.createElement('label'); label.className = 'purchase-date'; label.textContent = 'Achat';
+    const field = document.createElement('input'); field.type = 'date'; field.className = 'purchase-date-input'; field.setAttribute?.('aria-label', 'Date d’achat de cet article');
+    label.appendChild(field); row.children[6].appendChild(label);
+  }
+  label.children[0].value = row.dataset.purchaseDate;
+}
 function addRow(values = []) {
   const tr = document.createElement("tr");
   for (let i = 0; i < 6; i++) {
@@ -23,6 +33,7 @@ function addRow(values = []) {
   actions.innerHTML = '<button type="button" class="duplicate-row" aria-label="Dupliquer">📄</button> <button type="button" class="delete-row" aria-label="Supprimer">🗑️</button>';
   tr.appendChild(actions);
   tbody.appendChild(tr);
+  setPurchaseDate(tr, '');
   return tr;
 }
 document.querySelector(".add-row").addEventListener("click", () => addRow());
@@ -33,6 +44,13 @@ tbody.addEventListener("click", e => {
   if (button.classList.contains("delete-row")) row.remove();
   if (button.classList.contains("duplicate-row")) row.after(row.cloneNode(true));
   calculate();
+});
+tbody.addEventListener('change', event => {
+  if (event.target.className !== 'purchase-date-input') return;
+  const row = event.target.closest('tr'); if (!row) return;
+  row.dataset.purchaseDate = event.target.value;
+  const reviewed = document.getElementById('ocrReviewed'); if (reviewed) reviewed.checked = false;
+  if (typeof CoutureDraft !== 'undefined') CoutureDraft.save();
 });
 function calculate() {
   let cents = 0;
@@ -64,6 +82,7 @@ function fillForm(data) {
     Array.from(row.children).slice(0, 6).every(cell => !cell.textContent.trim()));
   if (!row) row = addRow();
   values.forEach((value, i) => { row.children[i].textContent = value ?? ""; });
+  setPurchaseDate(row, data.purchaseDate || '');
   if (data.prix || data.ocr) row.dataset.manualPrice = "true";
   if (data.ocr) {
     row.dataset.ocr = "true";
@@ -92,14 +111,15 @@ async function sendToSheets() {
   const status = document.getElementById("saveStatus");
   const sheetLink = document.getElementById("openSheet");
   calculate();
-  const rows = Array.from(tbody.querySelectorAll("tr"), row =>
-    [0, 1, 2, 3, 5, 4].map(index => row.children[index].textContent.trim())).filter(row => row.some(Boolean));
+  const activeRows = Array.from(tbody.querySelectorAll("tr")).filter(row => Array.from(row.children).slice(0, 6).some(cell => cell.textContent.trim()));
+  const rows = activeRows.map(row => [0, 1, 2, 3, 5, 4].map(index => row.children[index].textContent.trim()));
+  const purchaseDates = activeRows.map(row => row.dataset.purchaseDate || '');
   if (!rows.length) return alert("Ajoute au moins un article.");
   const total = totalPriceEl.textContent;
   const tenue = document.querySelector(".tenue-title").textContent.trim();
   const merge = typeof CoutureHistory !== "undefined" ? CoutureHistory.prepare(rows) : {};
   if (merge === null) return;
-  const payload = { rows, total, tenue, ...merge };
+  const payload = { rows, total, tenue, ...merge, purchaseDates };
   const identity = { ...payload }; delete identity.accessCode; delete identity.googleAccessToken;
   const serialized = JSON.stringify(identity);
   const requestId = submissionId(serialized);
@@ -148,3 +168,4 @@ function submissionId(serialized) {
   return lastSubmission.id;
 }
 calculate();
+for (const row of tbody.querySelectorAll('tr')) setPurchaseDate(row, row.dataset.purchaseDate || '');

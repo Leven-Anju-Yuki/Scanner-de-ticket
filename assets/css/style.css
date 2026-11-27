@@ -338,3 +338,5 @@ body { margin: 0; padding: 24px; background: #f5f1e7; }
 .app-version { color: #7b725f; font-size: .75rem; margin: 6px 0 14px; }
 #appUpdateStatus { overflow-wrap: anywhere; font-size: .9rem; }
 @media print { #appVersion, #appUpdateStatus { display: none !important; } }
+
+.purchase-date{display:flex;flex-direction:column;gap:5px;margin-top:8px;font:12px "Segoe UI",sans-serif}.purchase-date input{font:14px "Segoe UI",sans-serif;padding:6px;min-width:135px;max-width:160px;border:1px solid #c9afe8;border-radius:7px;background:white;color:#342440}

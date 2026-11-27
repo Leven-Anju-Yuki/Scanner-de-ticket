@@ -22,7 +22,7 @@ function bilanResponse(data) {
     const id = encodeURIComponent(normalized) + ':' + occurrence, info = infos.get(id);
     const metadata = info ? info.values.slice(2, 5).map(String) : ['', '', ''];
     records.push({ id, name, amount, category: metadata[0] || String(display[i][2] || ''), materialType: metadata[1] || 'Inconnu',
-      date: metadata[2] || null, metadataVersion: JSON.stringify(metadata), sourceVersion: JSON.stringify([name, amount]) });
+      date: metadata[2] || null, dateExplicit: Boolean(info), metadataVersion: JSON.stringify(metadata), sourceVersion: JSON.stringify([name, amount]) });
   }
   const sourceTotal = CoutureBilan.money(values[1][1]);
   const actual = CoutureBilan.stats(CoutureBilan.prepare(records));
@@ -32,6 +32,18 @@ function bilanResponse(data) {
   if (detail && detail.getLastRow()) {
     const matrix = detail.getRange(1, 1, detail.getLastRow(), 7).getDisplayValues();
     const blocks = Couture.blocks(matrix).filter(block => block.end && !/\btests?\b/i.test(block.name));
+    const counts = {};
+    blocks.forEach(block => {
+      const normalized = CoutureBilan.normalize(block.name), occurrence = counts[normalized] = (counts[normalized] || 0) + 1;
+      const record = records.find(row => row.id === encodeURIComponent(normalized) + ':' + occurrence);
+      if (!record || record.dateExplicit || record.date || !block.rows.length) return;
+      const dates = block.rows.map(row => {
+        if (String(row.note || '').includes('Dates d’achat : partiellement inconnues')) return '';
+        const matches = Array.from(String(row.note || '').matchAll(/Date d’achat : (\d{2})\/(\d{2})\/(\d{4})/g));
+        return matches.length === 1 ? matches[0][3] + '-' + matches[0][2] + '-' + matches[0][1] : '';
+      });
+      if (dates.every(Boolean) && new Set(dates).size === 1) record.date = dates[0];
+    });
     const sum = blocks.reduce((n, block) => n + (CoutureBilan.money(matrix[block.end - 1][block.priceColumn - 1]) || 0), 0);
     if (blocks.length !== records.filter(row => !/\btests?\b/i.test(row.name)).length || sum !== actual.total)
       warnings.push('Écart avec Feuille 1 : vérifier les tableaux incomplets ou les formules. Le bilan reste la source affichée.');

@@ -14,6 +14,8 @@ Les informations suivent le nom normalisé et son occurrence dans le bilan, plut
 
 Une date s’applique au coût total d’une création. Pour plusieurs tickets de dates différentes dans une même création, ne pas affecter une date unique en prétendant obtenir une ventilation exacte. Le détail par ticket n’est pas encore stocké dans ce bilan. La courbe conserve pour l’instant l’ordre du bilan.
 
+Le scanner propose désormais la date complète lue sur le ticket dans chaque ligne d’article. Elle reste corrigeable avant l’envoi et est conservée dans le brouillon. À l’enregistrement, la colonne Note de Feuille 1 reçoit « Date d’achat : JJ/MM/AAAA ». Une fusion conserve les notes et les différentes dates ; si une partie des achats n’est pas datée, ce manque est indiqué. Le bilan reprend automatiquement la date lorsque tous les articles de la création ont une seule date identique. Une date choisie explicitement dans le bilan reste prioritaire. Aucun ancien tableau n’est daté arbitrairement.
+
 Les catégories déduites de mots explicites du nom sont des propositions. Les autres restent À classer. Les propositions ne sont écrites qu’après le clic d’enregistrement. Le type de matériel reste Inconnu tant qu’il n’est pas renseigné. Les prix et les totaux restent calculés par les formules sources : cette interface ne les remplace pas.
 
 ## Validation et déploiement

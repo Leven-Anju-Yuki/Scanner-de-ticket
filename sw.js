@@ -1,14 +1,14 @@
-const CACHE_NAME = "tissu-planner-v18";
-const APP_RELEASE = "20261127-2";
+const CACHE_NAME = "tissu-planner-v19";
+const APP_RELEASE = "20261127-3";
 const FILES_TO_CACHE = [
- "./assets/css/bilan.css?v=20261127-2",
- "./assets/js/bilan-core.js?v=20261127-2", "./assets/js/bilan-charts.js?v=20261127-2",
- "./assets/js/bilan-export.js?v=20261127-2", "./assets/js/bilan.js?v=20261127-2",
- "./", "./index.html", "./manifest.json?v=20261127-2", "./assets/css/style.css?v=20261127-2",
- "./assets/js/ocr.js?v=20261127-2", "./assets/js/parser.js?v=20261127-2", "./assets/js/form.js?v=20261127-2",
- "./assets/js/install.js?v=20261127-2", "./assets/js/history.js?v=20261127-2", "./assets/js/history-core.js?v=20261127-2",
- "./assets/js/draft.js?v=20261127-2", "./assets/js/orientation.js?v=20261127-2",
- "./assets/image/favicon_pref_2.png?v=20261127-2", "./assets/image/favicon_pref.png",
+ "./assets/css/bilan.css?v=20261127-3",
+ "./assets/js/bilan-core.js?v=20261127-3", "./assets/js/bilan-charts.js?v=20261127-3",
+ "./assets/js/bilan-export.js?v=20261127-3", "./assets/js/bilan.js?v=20261127-3",
+ "./", "./index.html", "./manifest.json?v=20261127-3", "./assets/css/style.css?v=20261127-3",
+ "./assets/js/ocr.js?v=20261127-3", "./assets/js/parser.js?v=20261127-3", "./assets/js/form.js?v=20261127-3",
+ "./assets/js/install.js?v=20261127-3", "./assets/js/history.js?v=20261127-3", "./assets/js/history-core.js?v=20261127-3",
+ "./assets/js/draft.js?v=20261127-3", "./assets/js/orientation.js?v=20261127-3",
+ "./assets/image/favicon_pref_2.png?v=20261127-3", "./assets/image/favicon_pref.png",
  "./assets/image/install-pref-192.png", "./assets/image/install-pref-512.png"
 ];
 self.addEventListener("install", event => {

@@ -34,6 +34,18 @@ function literalText(value) {
   const text = String(value ?? "");
   return /^\s*[=+@-]/.test(text) ? "'" + text : text;
 }
+function validatedPurchaseDates(data) {
+  if (data.purchaseDates === undefined) return data.rows.map(() => '');
+  if (!Array.isArray(data.purchaseDates) || data.purchaseDates.length !== data.rows.length || data.purchaseDates.some(value =>
+      typeof value !== 'string' || (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value))))
+    throw new Error('Date d’achat invalide.');
+  return data.purchaseDates;
+}
+function purchaseDateNote(date, previous = '') {
+  if (!date) return previous;
+  const line = 'Date d’achat : ' + date.split('-').reverse().join('/');
+  return String(previous).split('\n').includes(line) ? previous : [previous, line].filter(Boolean).join('\n');
+}
 
 function buildBlock(data, priceColumn = 5) {
   if (!Array.isArray(data.rows) || !data.rows.length || data.rows.length > 500 ||
@@ -43,10 +55,11 @@ function buildBlock(data, priceColumn = 5) {
   }
   // Le POST garde son ordre historique : nom, réf, largeur, quantité, prix, tarif.
   // Le modèle Sheets détermine si le prix se trouve en E ou en F.
-  const rows = data.rows.map(row => [
+  const purchaseDates = validatedPurchaseDates(data);
+  const rows = data.rows.map((row, index) => [
     literalText(row[0]), literalText(row[1]),
     decimalValue(row[2], "Largeur"), decimalValue(row[3], "Hauteur / quantité"),
-    decimalValue(row[4], "Prix"), decimalValue(row[5], "Tarif"), ""
+    decimalValue(row[4], "Prix"), decimalValue(row[5], "Tarif"), purchaseDateNote(purchaseDates[index])
   ]);
   const cents = rows.reduce((sum, row) => sum + Math.round((Number(row[4]) + Number.EPSILON * Math.max(1, Number(row[4]))) * 100), 0);
   const total = decimalValue(data.total, "Total");
@@ -91,7 +104,7 @@ function doPost(e) {
     lock.waitLock(30000);
     const properties = PropertiesService.getScriptProperties();
     const key = data.requestId ? "receipt:" + data.requestId : null;
-    const fingerprint = JSON.stringify({ rows: data.rows, total: data.total, tenue: data.tenue || "", action: data.action || "append", targetId: data.targetId, targetVersion: data.targetVersion, decisions: data.decisions });
+    const fingerprint = JSON.stringify({ rows: data.rows, total: data.total, tenue: data.tenue || "", action: data.action || "append", targetId: data.targetId, targetVersion: data.targetVersion, decisions: data.decisions, ...(data.purchaseDates ? { purchaseDates: data.purchaseDates } : {}) });
     const hash = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, fingerprint));
     const saved = key && properties.getProperty(key);
     if (saved) {

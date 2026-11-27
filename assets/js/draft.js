@@ -5,6 +5,7 @@ var CoutureDraft = (function () {
       const rows = Array.from(tbody.querySelectorAll("tr"), row => ({
         values: Array.from(row.children).slice(0, 6).map(cell => cell.textContent),
         manual: row.dataset.manualPrice === "true",
+        purchaseDate: row.dataset.purchaseDate || '',
         receiptKey: row.dataset.receiptKey || "", receiptFileKey: row.dataset.receiptFileKey || ""
       }));
       localStorage.setItem(key, JSON.stringify({ title: title.textContent, rows,
@@ -19,6 +20,7 @@ var CoutureDraft = (function () {
       tbody.replaceChildren();
       draft.rows.forEach(item => {
         const row = addRow(item.values); if (item.manual) row.dataset.manualPrice = "true";
+        if (typeof item.purchaseDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.purchaseDate)) setPurchaseDate(row, item.purchaseDate);
         for (const key of ["receiptKey", "receiptFileKey"]) {
           if (typeof item[key] === "string" && item[key].length <= 120) row.dataset[key] = item[key];
         }

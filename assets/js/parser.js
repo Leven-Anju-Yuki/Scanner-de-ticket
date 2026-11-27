@@ -1,4 +1,20 @@
 // Analyse locale prudente : aucune requête réseau, aucune valeur manquante inventée.
+// Une date complète avec l'heure prime sur les autres dates ; aucune année n'est inventée.
+function parseReceiptDate(text) {
+  const source = String(text || '');
+  // Sur les tickets thermiques, le second « / » peut être lu « 7 ».
+  // Accepter cette réparation uniquement devant une année 20xx suivie d'une heure.
+  const repaired = source.replace(/\b(\d{1,2})([/.])(\d{1,2})7(20\d{2})(?=\s+\d{1,2}:\d{2}\b)/g, '$1$2$3$2$4');
+  const candidates = [];
+  for (const match of repaired.matchAll(/\b(\d{1,2})\s*([/.\-])\s*(\d{1,2})\s*\2\s*(\d{4})\b/g)) {
+    const iso = match[4] + '-' + match[3].padStart(2, '0') + '-' + match[1].padStart(2, '0');
+    const stamp = Date.parse(iso);
+    if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0, 10) !== iso) continue;
+    candidates.push({ date: iso, timed: /^\s+\d{1,2}\s*:\s*\d{2}\b/.test(repaired.slice(match.index + match[0].length)) });
+  }
+  const timed = candidates.filter(item => item.timed), dates = [...new Set((timed.length ? timed : candidates).map(item => item.date))];
+  return dates.length === 1 ? { date: dates[0], warning: source !== repaired ? 'Date d’achat proposée après correction d’un séparateur OCR : vérifie-la.' : '' } : { date: '', warning: dates.length ? 'Plusieurs dates possibles : renseigne la date d’achat.' : 'Date d’achat non reconnue : tu peux la renseigner manuellement.' };
+}
 function cleanProductName(value) {
   // Cette règle ne s'applique qu'au nom proposé par l'OCR. Le texte source,
   // les références et les valeurs numériques restent intacts.

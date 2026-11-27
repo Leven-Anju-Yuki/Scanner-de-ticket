@@ -39,3 +39,6 @@ h=harness();h.payload.targetVersion='stale';assert.throws(()=>h.ctx.mergeOutfit(
 h=harness();h.payload.decisions[0].row=99;assert.throws(()=>h.ctx.mergeOutfit(h.sheet,h.payload),/non retrouvé/);assert.equal(h.writes(),0);
 h=harness();h.payload.decisions=[{action:'skip'},{action:'skip'}];const before=JSON.stringify(h.cells);h.ctx.mergeOutfit(h.sheet,h.payload);assert.equal(JSON.stringify(h.cells),before);
 console.log('OK : fusion, ajout avant total, sommes, notes et tableaux suivants préservés, données périmées refusées avant écriture.');
+h=harness();h.payload.purchaseDates=['2025-11-05','2025-11-06'];h.ctx.mergeOutfit(h.sheet,h.payload);
+assert.equal(h.cells[1][6].v,'Note à conserver\nDate d’achat : 05/11/2025\nDates d’achat : partiellement inconnues');assert.equal(h.cells[2][6].v,'Date d’achat : 06/11/2025');
+console.log('OK : dates des nouveaux achats conservées pendant la fusion, sans effacer les notes.');

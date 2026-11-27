@@ -45,7 +45,8 @@ function mergeOutfit(sheet, data) {
   const footer = sheet.getRange(block.end, block.priceColumn);
   const formula = footer.getFormula();
   if (formula && !/^=SUM\([A-Z]+\d+(?::[A-Z]+\d+)?\)$/i.test(formula)) throw new Error("Total personnalisé : ajoute un tableau séparé pour préserver son calcul.");
-  const additions = [], changes = [];
+  const additions = [], additionDates = [], changes = [], datedNotes = new Map();
+  const purchaseDates = validatedPurchaseDates(data);
   let delta = 0;
   const amounts = new Map();
   data.rows.forEach((row, index) => {
@@ -60,21 +61,32 @@ function mergeOutfit(sheet, data) {
       const sum = Couture.sum(current, row);
       current[3] = sum.amount; current[4] = sum.paid;
       amounts.set(existing.row, current);
+      const previous = datedNotes.has(existing.row) ? datedNotes.get(existing.row) : existing.note || '';
+      if (purchaseDates[index] || /Date d’achat :/.test(previous)) {
+        let note = purchaseDateNote(purchaseDates[index], previous);
+        if ((!purchaseDates[index] || !/Date d’achat :/.test(previous)) && !note.includes('Dates d’achat : partiellement inconnues'))
+          note += '\nDates d’achat : partiellement inconnues';
+        datedNotes.set(existing.row, note);
+      }
     } else {
       additions.push(row);
+      additionDates.push(purchaseDates[index]);
     }
     delta += Math.round(decimalValue(row[4], "Prix") * 100);
   });
   const oldTotal = decimalValue(footer.getDisplayValue(), "Total existant");
   for (const [row, values] of amounts) changes.push({ row, amount: values[3], paid: values[4] });
+  for (const row of datedNotes.keys()) if (sheet.getRange(row, 7).getFormula())
+    throw new Error('Note calculée : ajoute une ligne séparée pour conserver la formule et dater cet achat.');
   // Toutes les validations précèdent la première mutation.
   if (additions.length) sheet.insertRowsBefore(block.end, additions.length);
   for (const change of changes) {
     sheet.getRange(change.row, 4).setValue(change.amount);
     sheet.getRange(change.row, block.priceColumn).setValue(change.paid);
+    if (datedNotes.has(change.row)) sheet.getRange(change.row, 7).setValue(literalText(datedNotes.get(change.row)));
   }
   if (additions.length) {
-    const values = buildBlock({ rows: additions, total: additions.reduce((n, row) => n + Math.round(decimalValue(row[4], "Prix") * 100), 0) / 100, tenue: "" }, block.priceColumn).slice(1, -1);
+    const values = buildBlock({ rows: additions, purchaseDates: additionDates, total: additions.reduce((n, row) => n + Math.round(decimalValue(row[4], "Prix") * 100), 0) / 100, tenue: "" }, block.priceColumn).slice(1, -1);
     sheet.getRange(block.end, 1, additions.length, 7).setValues(values);
     sheet.getRange(block.start + 1, 1, 1, 7).copyFormatToRange(sheet, 1, 7, block.end, block.end + additions.length - 1);
     sheet.getRange(block.end, 2, additions.length, 1).setNumberFormat("@");

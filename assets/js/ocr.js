@@ -88,10 +88,13 @@ function importReceipt(text, confidence, fileKey = "") {
     return alreadyImported();
   }
   let added = 0;
-  receipt.articles.forEach(article => { if (fillForm({ ...article, receiptKey: key, receiptFileKey: fileKey })) added++; });
+  const purchase = parseReceiptDate(text);
+  receipt.articles.forEach(article => { if (fillForm({ ...article, purchaseDate: purchase.date, receiptKey: key, receiptFileKey: fileKey })) added++; });
   const warnings = document.getElementById("ocrWarnings");
   warnings.replaceChildren();
   const messages = [...receipt.warnings];
+  if (purchase.warning) messages.push(purchase.warning);
+  else messages.push('Date d’achat proposée : ' + purchase.date.split('-').reverse().join('/') + '. Vérifie-la dans les articles.');
   receipt.articles.forEach((article, index) => {
     if (article.warnings.length) messages.push("Article " + (index + 1) + " (" + (article.nom || "sans nom") + ") : " + article.warnings.join(" "));
   });
