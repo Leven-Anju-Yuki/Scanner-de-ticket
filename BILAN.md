@@ -16,6 +16,18 @@ Une date s’applique au coût total d’une création. Pour plusieurs tickets d
 
 Le scanner propose désormais la date complète lue sur le ticket dans chaque ligne d’article. Elle reste corrigeable avant l’envoi et est conservée dans le brouillon. À l’enregistrement, la colonne Note de Feuille 1 reçoit « Date d’achat : JJ/MM/AAAA ». Une fusion conserve les notes et les différentes dates ; si une partie des achats n’est pas datée, ce manque est indiqué. Le bilan reprend automatiquement la date lorsque tous les articles de la création ont une seule date identique. Une date choisie explicitement dans le bilan reste prioritaire. Aucun ancien tableau n’est daté arbitrairement.
 
+## Informations dans chaque tableau et horodatage
+
+Dans **Feuille 1**, les colonnes H à K de chaque tableau portent la catégorie, la date d’achat, le premier envoi et la dernière modification. Les valeurs sont sur la première ligne d’articles, à droite de leur tableau ; les sept colonnes originales sont conservées.
+
+Le premier envoi est fixé côté serveur pour une nouvelle fiche. Il est conservé lors des modifications. La dernière modification est remplacée à chaque changement ; elle ne constitue pas une liste d’historique. Un envoi rejoué avec le même requestId ne touche à aucune date. Une fusion où toutes les lignes sont ignorées ne change pas l’horodatage. Les anciennes fiches dont la date d’envoi n’avait pas été enregistrée gardent cette date vide. L’ajout des informations dans ces anciennes fiches est une modification réelle, datée lors de la migration.
+
+La colonne H de **Infos bilan couture** conserve le premier envoi en ISO ; la colonne F conserve la dernière modification. Le bilan les affiche en E et F à partir des dates natives J/K de Feuille 1, dans le fuseau Europe/Paris.
+
+Le projet Web est autonome. Un petit projet distinct, lié à ce classeur, contient le même `Tracking.gs` et un `onEdit(e)` simple pour synchroniser les modifications manuelles de Feuille 1 et des informations. Son seul droit est `spreadsheets.currentonly` : aucun appel externe, aucun déclencheur installé ni nouvelle permission du projet Web. `node tools/google-tracking-prepare.cjs` prépare ce projet depuis les mêmes sources ; sa configuration locale est ignorée par Git.
+
+Cinq graphiques natifs sont présents dans **Bilan couture**, à partir de la ligne 30 : répartition des dépenses, cinq créations les plus coûteuses, comparaison avec moyenne, cumul dans l’ordre du bilan et matériel. Leurs sources sont des formules dans l’onglet masqué **Données graphiques couture**. Les titres du matériel et les catégories indéterminées restent explicites. Les graphiques sont déplacés automatiquement sous les créations quand de nouvelles fiches agrandissent le bilan. Seuls les graphiques de cette fonctionnalité, IDs 777300 à 777304, sont déplacés.
+
 Les catégories déduites de mots explicites du nom sont des propositions. Les autres restent À classer. Les propositions ne sont écrites qu’après le clic d’enregistrement. Le type de matériel reste Inconnu tant qu’il n’est pas renseigné. Les prix et les totaux restent calculés par les formules sources : cette interface ne les remplace pas.
 
 ## Validation et déploiement

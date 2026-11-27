@@ -4,11 +4,13 @@ const BILAN_INFO_HEADERS = ['Identifiant', 'Création', 'Catégorie', 'Type de m
 function readBilanInfos(book) {
   const sheet = book.getSheetByName(BILAN_INFO_SHEET), result = new Map();
   if (!sheet || !sheet.getLastRow()) return result;
-  const rows = sheet.getRange(1, 1, sheet.getLastRow(), 7).getDisplayValues();
-  if (JSON.stringify(rows[0]) !== JSON.stringify(BILAN_INFO_HEADERS)) throw new Error('En-têtes de Infos bilan couture modifiés : vérifier cet onglet.');
+  const width = typeof sheet.getMaxColumns === 'function' && sheet.getMaxColumns() >= 8 ? 8 : 7;
+  const rows = sheet.getRange(1, 1, sheet.getLastRow(), width).getDisplayValues();
+  if (JSON.stringify(rows[0].slice(0, 7)) !== JSON.stringify(BILAN_INFO_HEADERS)) throw new Error('En-têtes de Infos bilan couture modifiés : vérifier cet onglet.');
   for (let i = 1; i < rows.length; i++) {
     const id = String(rows[i][0] || '');
     if (!id) continue;
+    if (typeof trackingDate === 'function') rows[i][4] = trackingDate(rows[i][4]);
     if (result.has(id)) throw new Error('Identifiant dupliqué dans Infos bilan couture : ' + rows[i][1]);
     result.set(id, { row: i + 1, values: rows[i] });
   }
@@ -60,7 +62,9 @@ function bilanUpdateResponse(data) {
       const row = existing ? existing.row : sheet.getLastRow() + 1;
       const range = sheet.getRange(row, 1, 1, 7);
       range.setNumberFormat('@');
-      range.setValues([[data.id, literalText(matches[0].name), ...metadata, new Date().toISOString(), version]]);
+      const modifiedAt = new Date().toISOString();
+      range.setValues([[data.id, literalText(matches[0].name), ...metadata, modifiedAt, version]]);
+      trackBilanCorrection(book, data.id, metadata[0], metadata[2], modifiedAt);
       SpreadsheetApp.flush();
       // Vérifier les données réellement présentes avant de confirmer le succès.
       const saved = sheet.getRange(row, 1, 1, 7).getDisplayValues()[0];

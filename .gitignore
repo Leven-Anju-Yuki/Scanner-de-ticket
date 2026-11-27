@@ -1,5 +1,7 @@
 backups/
 node_modules/
+google-apps-script/tracking-release/
+google-apps-script/.tracking.clasp.json
 .clasprc.json
 .clasprc.*.json
 .env

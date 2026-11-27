@@ -17,7 +17,7 @@ function authorizeGoogleConnection() {
 function doGet() {
   // Diagnostic public sans accès au tableur ni donnée personnelle.
   const googleClientId = PropertiesService.getScriptProperties().getProperty("GOOGLE_OAUTH_CLIENT_ID") || GOOGLE_WEB_CLIENT_ID;
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, version: APP_VERSION, formatting: "existing-template", history: "google-oauth", bilan: "metadata-v1", googleClientId }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, version: APP_VERSION, formatting: "existing-template", history: "google-oauth", bilan: "metadata-v1", tracking: "server-and-sheet-v1", googleClientId }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -115,10 +115,14 @@ function doPost(e) {
     }
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
     if (!sheet) throw new Error("Feuille introuvable");
+    if (data.action === 'merge') {
+      const target = trackingBlocks(sheet).find(block => String(block.start) === String(data.targetId));
+      if (target) trackingFields(sheet, target); // Vérifier H:K avant de modifier les articles.
+    }
     // Une panne après cette réservation bloque la répétition au lieu de dupliquer des lignes.
     if (key) properties.setProperty(key, JSON.stringify({ hash: hash, status: "pending" }));
-    if (data.action === "merge") mergeOutfit(sheet, data);
-    else appendOutfit(sheet, data);
+    const savedBlock = data.action === "merge" ? mergeOutfit(sheet, data) : appendOutfit(sheet, data);
+    trackSavedOutfit(sheet, savedBlock, data);
     SpreadsheetApp.flush();
     if (key) properties.setProperty(key, JSON.stringify({ hash: hash, status: "ok" }));
     return ContentService.createTextOutput("ok").setMimeType(ContentService.MimeType.TEXT);

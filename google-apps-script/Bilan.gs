@@ -22,7 +22,8 @@ function bilanResponse(data) {
     const id = encodeURIComponent(normalized) + ':' + occurrence, info = infos.get(id);
     const metadata = info ? info.values.slice(2, 5).map(String) : ['', '', ''];
     records.push({ id, name, amount, category: metadata[0] || String(display[i][2] || ''), materialType: metadata[1] || 'Inconnu',
-      date: metadata[2] || null, dateExplicit: Boolean(info), metadataVersion: JSON.stringify(metadata), sourceVersion: JSON.stringify([name, amount]) });
+      date: metadata[2] || null, dateExplicit: Boolean(info), createdAt: info?.values[7] || null, modifiedAt: info?.values[5] || null,
+      metadataVersion: JSON.stringify(metadata), sourceVersion: JSON.stringify([name, amount]) });
   }
   const sourceTotal = CoutureBilan.money(values[1][1]);
   const actual = CoutureBilan.stats(CoutureBilan.prepare(records));

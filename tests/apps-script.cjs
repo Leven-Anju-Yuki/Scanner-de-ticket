@@ -15,7 +15,11 @@ function harness(initial = [], options = {}) {
   const properties = new Map();
   let locked = false;
   let writes = 0;
+  const tracking = new Map(), infoSheet = require('./helpers/memory-sheet.cjs').memorySheet();
+  const book={getId:()=> '1jdgbpLBnvWIhoYqL_-Ut31sG_1NhxqSIePDb9H6hwi0',getSheetByName:name=>name==='Feuille 1'?sheet:infoSheet,insertSheet:()=>infoSheet};
   const sheet = {
+    getName:()=> 'Feuille 1',
+    getParent:()=>book,
     getLastRow: () => cells.length,
     getMaxRows: () => 2000, getMaxColumns: () => 26,
     getRowHeight: () => 45,
@@ -26,13 +30,16 @@ function harness(initial = [], options = {}) {
       const range = { row, col, height, width };
       const result = {
         getDisplayValues() {
-          return Array.from({ length: height }, (_, r) => Array.from({ length: width }, (_, c) => String(cells[row + r - 1]?.[col + c - 1] ?? '')));
+          return result.getValues().map(r=>r.map(v=>String(v??'')));
         },
+        getValues(){return Array.from({length:height},(_,r)=>Array.from({length:width},(_,c)=>col+c>=8?tracking.get((row+r)+':'+(col+c))??'':cells[row+r-1]?.[col+c-1]??''));},
+        setValue(value){tracking.set(row+':'+col,value);return result;},
         copyFormatToRange(target, column, columnEnd, firstRow, lastRow) {
           if (options.failFormatting) throw Error('Format indisponible');
           operations.push({ method: 'copyFormatToRange', range, args: [column, columnEnd, firstRow, lastRow] });
         },
         setValues(values) {
+          if(col>=8){values.forEach((r,i)=>r.forEach((v,j)=>tracking.set((row+i)+':'+(col+j),v)));return result;}
           writes++;
           if (options.failWriting) throw Error('Écriture interrompue');
           values.forEach((values, index) => { cells[row + index - 1] = [...values]; });
@@ -54,9 +61,10 @@ function harness(initial = [], options = {}) {
   };
   const textOutput = text => ({ text, setMimeType() { return this; } });
   const context = vm.createContext({
+    Couture:require('../assets/js/history-core.js'),CoutureBilan:require('../assets/js/bilan-core.js'),
     console: { error() {} },
     ContentService: { createTextOutput: textOutput, MimeType: { TEXT: 'text', JSON: 'json' } },
-    SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheet }), flush() {},
+    SpreadsheetApp: { openById: () => book, flush() {},
       BorderStyle: { SOLID: 'SOLID', SOLID_MEDIUM: 'SOLID_MEDIUM' } },
     PropertiesService: { getScriptProperties: () => ({
       getProperty: key => properties.get(key),
@@ -72,10 +80,10 @@ function harness(initial = [], options = {}) {
       base64Encode: bytes => Buffer.from(bytes).toString('base64')
     }
   });
-  for (const file of ['Code.gs', 'Formatting.gs']) {
+  for (const file of ['Code.gs', 'Formatting.gs', 'BilanInfo.gs','Tracking.gs']) {
     vm.runInContext(fs.readFileSync('google-apps-script/' + file, 'utf8'), context);
   }
-  return { context, sheet, cells, operations, properties, writes: () => writes,
+  return { context, sheet, cells, operations, properties, tracking, infoSheet, book, writes: () => writes,
     post: data => context.doPost({ postData: { contents: JSON.stringify(data) } }).text };
 }
 
