@@ -17,7 +17,7 @@ function authorizeGoogleConnection() {
 function doGet() {
   // Diagnostic public sans accès au tableur ni donnée personnelle.
   const googleClientId = PropertiesService.getScriptProperties().getProperty("GOOGLE_OAUTH_CLIENT_ID") || GOOGLE_WEB_CLIENT_ID;
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, version: APP_VERSION, formatting: "existing-template", history: "google-oauth", googleClientId }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, version: APP_VERSION, formatting: "existing-template", history: "google-oauth", bilan: "metadata-v1", googleClientId }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -81,6 +81,8 @@ function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) throw new Error("Utilise le bouton Enregistrer du site");
     const data = JSON.parse(e.postData.contents);
+    if (data.action === "bilan") return bilanResponse(data);
+    if (data.action === "bilanUpdate") return bilanUpdateResponse(data);
     if (data.action === "history") return historyResponse(data);
     if (data.action === "merge") authorizeHistory(data);
     buildBlock(data); // Valider avant toute écriture.

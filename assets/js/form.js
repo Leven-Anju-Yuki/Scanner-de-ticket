@@ -125,6 +125,7 @@ async function sendToSheets() {
     }
     status.textContent = "Tableau enregistré dans Sheets. Tu peux encore le consulter sur le site.";
     sheetLink.hidden = false;
+    if (typeof CoutureDashboard !== "undefined") CoutureDashboard.afterSave();
     if (typeof CoutureHistory !== "undefined") CoutureHistory.afterSave(rows);
     alert("Envoyé avec succès ✅");
   } catch (error) {

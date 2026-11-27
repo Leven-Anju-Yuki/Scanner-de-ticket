@@ -29,16 +29,18 @@
   <meta property="og:site_name" content="Tissu Planner" />
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=20261112-6" />
+  <link rel="manifest" href="manifest.json?v=20261127-2" />
   <meta name="theme-color" content="#e84393" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" href="assets/image/install-pref-192.png" />
 
   <!-- ICON -->
-  <link rel="icon" href="assets/image/favicon_pref_2.png?v=20261112-6" type="image/png" />
+  <link rel="icon" href="assets/image/favicon_pref_2.png?v=20261127-2" type="image/png" />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lily+Script+One&display=swap" rel="stylesheet">
   <!-- CSS -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261112-6" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261127-2" />
+  <link rel="stylesheet" href="assets/css/bilan.css?v=20261127-2">
 </head>
 <body>
 <aside id="rotatePrompt" class="rotate-prompt" role="region" aria-labelledby="rotateTitle">
@@ -50,18 +52,20 @@
   </div>
 </aside>
 
-<header class="app-header"><img class="brand-mark" src="assets/image/favicon_pref_2.png?v=20261112-6" width="64" height="64" alt="Emblème du scanner couture"><div><p class="eyebrow">TON ATELIER COUTURE</p><h1>Mes tickets & mes tenues</h1><p>Un ticket, tes articles, puis ton tableau Sheets.</p></div></header>
+<header class="app-header"><img class="brand-mark" src="assets/image/favicon_pref_2.png?v=20261127-2" width="64" height="64" alt="Emblème du scanner couture"><div><p class="eyebrow">TON ATELIER COUTURE</p><h1>Mes tickets & mes tenues</h1><p>Un ticket, tes articles, puis ton tableau Sheets.</p></div></header>
 <button id="installButton" style="display:none;">
   📲 Installer l’application
 </button>
 <p id="installHelp" class="scan-help"></p>
 <button id="updateApp" type="button" hidden>Actualiser l’application (saisie conservée)</button>
 <p id="appUpdateStatus" role="status" aria-live="polite"></p>
-<p id="appVersion" class="app-version">Version 2026.11.12.6</p>
+<p id="appVersion" class="app-version">Version 2026.11.27.2</p>
 <p id="networkStatus" role="status" aria-live="polite"></p>
 
 
 
+<nav class="main-nav" aria-label="Navigation principale"><button id="showScanner" type="button" aria-current="page">✂️ Mes tickets</button><button id="showBilan" type="button">📊 Bilan couture</button></nav>
+<main id="scannerView">
 <div class="tenue-container">
   <h2 class="step-heading"><span>1</span> Scanner le ticket</h2>
   <div class="scan-actions">
@@ -153,15 +157,36 @@
 </div>
 
 
+</main>
+<section id="bilanView" class="bilan-view" aria-labelledby="bilanTitle" hidden>
+  <header class="bilan-heading"><div><p class="eyebrow">MON ATELIER EN CHIFFRES</p><h2 id="bilanTitle">Bilan couture</h2><p>Mes créations, mes dépenses, au même endroit.</p></div></header>
+  <div class="bilan-actions"><button id="bilanConnect" type="button">Se connecter avec Google</button><button id="bilanDisconnect" type="button" hidden>Se déconnecter</button><button id="bilanRefresh" type="button">Actualiser le bilan</button><button id="bilanPrint" type="button" disabled>Imprimer le bilan</button><button id="bilanExport" type="button" disabled>Exporter pour Excel</button></div>
+  <p id="bilanStatus" role="status" aria-live="polite"></p><p id="bilanSync"></p><ul id="bilanWarnings" class="bilan-warnings"></ul>
+  <p class="bilan-note">Source : onglet Bilan couture. Corrige les catégories et les dates d’achat, puis clique sur « Enregistrer dans Sheets » sur la ligne concernée. Les informations confirmées sont conservées dans le classeur et disponibles sur tes autres appareils. Hors connexion, tes corrections restent en brouillon. La déconnexion efface uniquement la copie locale.</p>
+  <div id="bilanCards" class="bilan-cards"></div>
+  <div id="bilanChartGroup" class="bilan-charts">
+    <article class="bilan-panel"><h3>Répartition des dépenses</h3><div id="bilanDonut"></div></article>
+    <article class="bilan-panel"><h3>Les cinq créations les plus coûteuses</h3><div id="bilanTop"></div></article>
+    <article class="bilan-panel"><h3>Dépenses cumulées</h3><p>Ordre du bilan. Tu peux compléter les dates d’achat dans le tableau ci-dessous ; laisse le champ vide si la date est inconnue.</p><div id="bilanEvolution"></div></article>
+    <article class="bilan-panel"><h3>Le matériel dans mon budget</h3><div id="bilanMaterial"></div><p id="bilanAllocation"></p></article>
+  </div>
+  <div class="bilan-filters"><label>Rechercher une création<input id="bilanSearch" type="search" placeholder="Nom de la création"></label><label>Catégorie<select id="bilanCategory"><option value="">Toutes les catégories</option><option>Vêtements</option><option>Matériel</option><option>Accessoires et crochet</option><option>À classer</option></select></label><label>Trier<select id="bilanSort"><option value="order">Ordre d’enregistrement</option><option value="desc">Prix décroissant</option><option value="asc">Prix croissant</option></select></label><label><input id="bilanTests" type="checkbox"> Inclure les projets de test</label></div>
+  <article class="bilan-panel"><h3>Comparer les créations</h3><p>La recherche, la catégorie et le tri s’appliquent à ce graphique, au tableau et à l’export. Les indicateurs généraux gardent l’ensemble du bilan.</p><div id="bilanCompare"></div></article>
+  <article class="bilan-panel"><h3>Toutes mes créations</h3><p>La date s’applique au coût total de cette création. Si elle regroupe plusieurs tickets de dates différentes, laisse-la vide tant que leur détail n’est pas renseigné.</p><p id="bilanEmpty">Aucune création à afficher.</p><div class="table-scroll"><table class="bilan-table"><thead><tr><th>Création</th><th>Catégorie modifiable</th><th>Coût total</th><th>Part des dépenses</th><th>Date d’achat</th><th>Enregistrement</th></tr></thead><tbody id="bilanRows"></tbody></table></div></article>
+</section>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-<script src="assets/js/parser.js?v=20261112-6"></script>
-<script src="assets/js/history-core.js?v=20261112-6"></script>
-<script src="assets/js/form.js?v=20261112-6"></script>
-<script src="assets/js/history.js?v=20261112-6"></script>
+<script src="assets/js/parser.js?v=20261127-2"></script>
+<script src="assets/js/history-core.js?v=20261127-2"></script>
+<script src="assets/js/form.js?v=20261127-2"></script>
+<script src="assets/js/history.js?v=20261127-2"></script>
+<script src="assets/js/bilan-core.js?v=20261127-2"></script>
+<script src="assets/js/bilan-charts.js?v=20261127-2"></script>
+<script src="assets/js/bilan-export.js?v=20261127-2"></script>
+<script src="assets/js/bilan.js?v=20261127-2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="CoutureHistory.initGoogle()"></script>
-<script src="assets/js/ocr.js?v=20261112-6"></script>
-<script src="assets/js/draft.js?v=20261112-6"></script>
-<script src="assets/js/install.js?v=20261112-6"></script>
-<script src="assets/js/orientation.js?v=20261112-6"></script>
+<script src="assets/js/ocr.js?v=20261127-2"></script>
+<script src="assets/js/draft.js?v=20261127-2"></script>
+<script src="assets/js/install.js?v=20261127-2"></script>
+<script src="assets/js/orientation.js?v=20261127-2"></script>
 </body>
 </html>

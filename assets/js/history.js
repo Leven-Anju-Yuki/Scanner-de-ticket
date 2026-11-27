@@ -138,6 +138,7 @@ var CoutureHistory = (function () {
           googleToken = result.access_token;
           expiresAt = Date.now() + Math.max(0, Number(result.expires_in || 0) - 30) * 1000;
           connect();
+          if (typeof CoutureDashboard !== "undefined") CoutureDashboard.connected();
         },
         error_callback: () => { byId("historyStatus").textContent = "Connexion annulée ou fenêtre bloquée. Réessaie avec le bouton Google."; }
       });
@@ -148,6 +149,7 @@ var CoutureHistory = (function () {
   function disconnect() {
     sessionVersion++;
     googleToken = ""; expiresAt = 0; outfits = []; selected = null; choices.clear(); lastSaved = "";
+    if (typeof CoutureDashboard !== "undefined") CoutureDashboard.disconnected();
     renderMatches(); refresh();
     byId("historyDisconnect").hidden = true;
     byId("historyConnect").hidden = false;
@@ -162,5 +164,5 @@ var CoutureHistory = (function () {
   document.querySelector("#ticketTable tbody").addEventListener("click", refresh);
   document.querySelector(".add-row").addEventListener("click", refresh);
   try { localStorage.removeItem("couture:history-code"); } catch (_) {}
-  return { prepare, refresh, afterSave, initGoogle };
+  return { prepare, refresh, afterSave, initGoogle, readBilan: () => api({ action: "bilan" }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
 })();

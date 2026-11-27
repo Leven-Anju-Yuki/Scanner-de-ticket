@@ -1,0 +1,29 @@
+# Bilan couture
+
+Le bilan lit les noms et les totaux calculés par la formule de l’onglet **Bilan couture**, à partir de A8:B. Il ne modifie ni cette formule ni les tableaux de **Feuille 1**.
+
+## Corrections enregistrées dans Sheets
+
+Les catégories, types de matériel et dates d’achat se modifient dans le tableau de l’application. Chaque ligne possède un bouton **Enregistrer dans Sheets** : modifier un champ crée d’abord un brouillon, sans envoi automatique. Une réponse confirmée du serveur est nécessaire pour annoncer le succès. La copie hors connexion est alors mise à jour.
+
+Au premier enregistrement réel, le script crée un onglet **Infos bilan couture**, avec les colonnes Identifiant, Création, Catégorie, Type de matériel, Date d’achat, Modifié le et Version. Aucun projet fictif n’est ajouté au classeur pour tester cette fonction. Les essais d’écriture utilisent un classeur simulé.
+
+Les lectures et corrections utilisent le même compte Google autorisé que l’historique. Aucun jeton n’est conservé dans le cache ou le stockage local. Les actions `bilan` et `bilanUpdate` restent séparées du traitement des articles. L’écriture vérifie l’identité, les champs, la création courante et sa version, puis prend un verrou. Un conflit entre appareils nécessite une actualisation. Réessayer la même correction ne crée pas une seconde ligne.
+
+Les informations suivent le nom normalisé et son occurrence dans le bilan, plutôt que le numéro de ligne. Un renommage crée une nouvelle identité ; les anciennes informations restent dans l’onglet dédié et ne sont jamais supprimées automatiquement. Des créations portant exactement le même nom doivent conserver leur ordre relatif.
+
+Une date s’applique au coût total d’une création. Pour plusieurs tickets de dates différentes dans une même création, ne pas affecter une date unique en prétendant obtenir une ventilation exacte. Le détail par ticket n’est pas encore stocké dans ce bilan. La courbe conserve pour l’instant l’ordre du bilan.
+
+Les catégories déduites de mots explicites du nom sont des propositions. Les autres restent À classer. Les propositions ne sont écrites qu’après le clic d’enregistrement. Le type de matériel reste Inconnu tant qu’il n’est pas renseigné. Les prix et les totaux restent calculés par les formules sources : cette interface ne les remplace pas.
+
+## Validation et déploiement
+
+- `npm test` : scanner, calculs, enregistrements, OAuth, historique, PWA, bilan, export XLSX, corrections et conflits.
+- `node tools/preview-bilan.cjs` : aperçu fictif sur http://127.0.0.1:8766, envoi des tickets désactivé et accès Google remplacé par un mock. Arrêter par Ctrl+C. Le vrai OAuth reste configuré pour GitHub Pages.
+- `npm run google:pull` : comparer le code distant avant publication.
+- `npm run google:prepare` : préparer Code, Formatting, History, HistoryCore, Bilan, BilanInfo et BilanCore en préservant le manifeste distant.
+- Publier les fichiers préparés avec clasp puis actualiser le déploiement existant, en conservant son identifiant et ses permissions.
+- Publier le site sur la branche main ; GitHub Pages assure sa diffusion.
+- Vérifier le diagnostic public `bilan: metadata-v1`, puis ouvrir le bilan sur le site avec la connexion Google.
+
+Les fichiers du bilan font partie du précache PWA. Les réponses Google et les POST ne passent jamais dans ce cache. Seule la dernière lecture confirmée est conservée localement pour consultation hors connexion ; la déconnexion efface cette copie et les brouillons locaux, sans supprimer les informations enregistrées dans Google Sheets.
