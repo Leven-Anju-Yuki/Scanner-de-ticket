@@ -18,7 +18,7 @@ Le scanner propose désormais la date complète lue sur le ticket dans chaque li
 
 ## Informations dans chaque tableau et horodatage
 
-Dans **Feuille 1**, les colonnes H à K de chaque tableau portent la catégorie, la date d’achat, le premier envoi et la dernière modification. Les valeurs sont sur la première ligne d’articles, à droite de leur tableau ; les sept colonnes originales sont conservées.
+Dans **Feuille 1**, une seule ligne compacte de 28 pixels, juste sous le total, affiche la catégorie, la date d’achat, le premier envoi et la dernière modification. Elle reste dans les sept colonnes du tableau : A:B pour la catégorie, C:D pour l’achat, E:F pour le premier envoi et G pour la dernière modification. Un fond très légèrement rosé et une police de taille 10 rendent ces informations discrètes. La catégorie et l’achat se modifient sur ce bandeau. Les colonnes H à K sont masquées et gardent les valeurs techniques pour le suivi et les formules du bilan. Si la ligne sous le total est occupée, elle est décalée plutôt qu’écrasée. Les articles, totaux, notes et horodatages sont préservés.
 
 Le premier envoi est fixé côté serveur pour une nouvelle fiche. Il est conservé lors des modifications. La dernière modification est remplacée à chaque changement ; elle ne constitue pas une liste d’historique. Un envoi rejoué avec le même requestId ne touche à aucune date. Une fusion où toutes les lignes sont ignorées ne change pas l’horodatage. Les anciennes fiches dont la date d’envoi n’avait pas été enregistrée gardent cette date vide. L’ajout des informations dans ces anciennes fiches est une modification réelle, datée lors de la migration.
 
