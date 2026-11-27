@@ -61,10 +61,37 @@ function trackingWriteBlock(sheet, block, fields) {
   sheet.getRange(block.start, 8, 1, 4).setValues([TRACKING_HEADERS]);
   const values = [fields.category, fields.date ? new Date(fields.date + 'T12:00:00Z') : '', fields.created ? new Date(fields.created) : '', fields.modified ? new Date(fields.modified) : ''];
   sheet.getRange(block.start + 1, 8, 1, 4).setValues([values]);
-  sheet.getRange(block.start, 8, 1, 4).setBackground('#f1e6f8').setFontWeight('bold').setWrap(true);
-  sheet.getRange(block.start + 1, 8).setWrap(true);
   sheet.getRange(block.start + 1, 9).setNumberFormat('dd/MM/yyyy');
   sheet.getRange(block.start + 1, 10, 1, 2).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+  sheet.hideColumns(8, 4); // Stockage technique : ne pas élargir le tableau visible.
+  trackingWriteSummary(sheet, block, fields);
+}
+// Une seule ligne, sous le total, dans les sept colonnes d'origine.
+function trackingWriteSummary(sheet, block, fields) {
+  const row = block.end + 1;
+  if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), row - sheet.getMaxRows());
+  let range = sheet.getRange(row, 1, 1, 7);
+  const previous = range.getDisplayValues()[0], notes = range.getNotes()[0];
+  const ours = String(previous[0] || '').startsWith('Catégorie : ') && String(notes[0] || '').startsWith('couture:fiche-resume');
+  if (!ours && (previous.some(Boolean) || notes.some(Boolean))) {
+    // Ne jamais écraser une remarque ou le tableau suivant.
+    sheet.insertRowsAfter(block.end, 1);
+    range = sheet.getRange(row, 1, 1, 7);
+  }
+  const date = fields.date ? new Date(fields.date + 'T12:00:00Z') : 'Achat : —';
+  const created = fields.created ? new Date(fields.created) : 'Envoyé : non renseigné';
+  const modified = fields.modified ? new Date(fields.modified) : 'Modifié : —';
+  range.setValues([['Catégorie : ' + fields.category, '', date, '', created, '', modified]]);
+  for (const column of [1, 3, 5]) sheet.getRange(row, column, 1, 2).merge();
+  range.setBackground('#fff8fc').setFontFamily('Segoe UI').setFontSize(10).setFontColor('#6b5268')
+    .setFontWeight('normal').setVerticalAlignment('middle').setHorizontalAlignment('left').setWrap(false);
+  sheet.getRange(row, 1).setNote('couture:fiche-resume — catégorie et achat modifiables ; les horodatages sont conservés automatiquement.');
+  sheet.getRange(row, 1, 1, 2).setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(CoutureBilan.categories.map(category => 'Catégorie : ' + category), true).setAllowInvalid(false).build());
+  sheet.getRange(row, 3, 1, 2).setNumberFormat('"Achat : "dd/MM/yyyy');
+  sheet.getRange(row, 5, 1, 2).setNumberFormat('"Envoyé : "dd/MM/yy HH:mm');
+  sheet.getRange(row, 7).setNumberFormat('"Modifié : "dd/MM/yy HH:mm');
+  sheet.setRowHeight(row, 28);
 }
 // Appelé après un envoi ou une fusion validés. Le rejeu d'un requestId sort avant cet appel.
 function trackSavedOutfit(sheet, result, data, now) {
@@ -104,11 +131,14 @@ function onEdit(e) {
   try {
     const now = new Date().toISOString();
     if (name === SHEET_NAME) {
-      const blocks = trackingBlocks(sheet).filter(b => b.start <= e.range.getLastRow() && b.end >= e.range.getRow());
+      const blocks = trackingBlocks(sheet).filter(b => b.start <= e.range.getLastRow() && b.end + 1 >= e.range.getRow());
       for (const block of blocks) {
         const old = trackingFields(sheet, block), info = readBilanInfos(e.source).get(block.infoId);
-        const category = CoutureBilan.categories.includes(old[0]) ? old[0] : info?.values[2] || CoutureBilan.category(block.name);
-        const date = trackingDate(old[1]);
+        const inSummary = e.range.getRow() <= block.end + 1 && e.range.getLastRow() >= block.end + 1;
+        const summary = inSummary ? sheet.getRange(block.end + 1, 1, 1, 7).getValues()[0] : null;
+        const categoryInput = summary ? String(summary[0]).replace(/^Catégorie\s*:\s*/i, '') : old[0];
+        const category = CoutureBilan.categories.includes(categoryInput) ? categoryInput : info?.values[2] || CoutureBilan.category(block.name);
+        const date = trackingDate(summary ? summary[2] : old[1]);
         const created = trackingISO(info?.values[7]) || trackingISO(old[2]);
         trackingWriteInfo(e.source, block, { category, date }, now, created);
         trackingWriteBlock(sheet, block, { category, date, created, modified: now });

@@ -15,15 +15,16 @@ function harness(initial = [], options = {}) {
   const properties = new Map();
   let locked = false;
   let writes = 0;
-  const tracking = new Map(), infoSheet = require('./helpers/memory-sheet.cjs').memorySheet();
+  const tracking = new Map(), notes = new Map(), infoSheet = require('./helpers/memory-sheet.cjs').memorySheet();
   const book={getId:()=> '1jdgbpLBnvWIhoYqL_-Ut31sG_1NhxqSIePDb9H6hwi0',getSheetByName:name=>name==='Feuille 1'?sheet:infoSheet,insertSheet:()=>infoSheet};
   const sheet = {
     getName:()=> 'Feuille 1',
+    hideColumns:(...args)=>operations.push({method:'hideColumns',args}),
     getParent:()=>book,
     getLastRow: () => cells.length,
     getMaxRows: () => 2000, getMaxColumns: () => 26,
     getRowHeight: () => 45,
-    insertRowsAfter() {}, insertColumnsAfter() {},
+    insertRowsAfter(row,count) {cells.splice(row,0,...Array.from({length:count},()=>[]));}, insertColumnsAfter() {},
     autoResizeRows: (...args) => operations.push({ method: 'autoResizeRows', args }),
     setRowHeight: (...args) => operations.push({ method: 'setRowHeight', args }),
     getRange(row, col, height = 1, width = 1) {
@@ -33,6 +34,9 @@ function harness(initial = [], options = {}) {
           return result.getValues().map(r=>r.map(v=>String(v??'')));
         },
         getValues(){return Array.from({length:height},(_,r)=>Array.from({length:width},(_,c)=>col+c>=8?tracking.get((row+r)+':'+(col+c))??'':cells[row+r-1]?.[col+c-1]??''));},
+        getNotes(){return Array.from({length:height},(_,r)=>Array.from({length:width},(_,c)=>notes.get((row+r)+':'+(col+c))||''));},
+        setNote(value){notes.set(row+':'+col,value);return result;},
+        setDataValidation(){return result;},
         setValue(value){tracking.set(row+':'+col,value);return result;},
         copyFormatToRange(target, column, columnEnd, firstRow, lastRow) {
           if (options.failFormatting) throw Error('Format indisponible');
@@ -40,7 +44,7 @@ function harness(initial = [], options = {}) {
         },
         setValues(values) {
           if(col>=8){values.forEach((r,i)=>r.forEach((v,j)=>tracking.set((row+i)+':'+(col+j),v)));return result;}
-          writes++;
+          if(!String(values[0]?.[0]||'').startsWith('Catégorie : ')) writes++;
           if (options.failWriting) throw Error('Écriture interrompue');
           values.forEach((values, index) => { cells[row + index - 1] = [...values]; });
           operations.push({ method: 'setValues', range, values });
@@ -65,6 +69,7 @@ function harness(initial = [], options = {}) {
     console: { error() {} },
     ContentService: { createTextOutput: textOutput, MimeType: { TEXT: 'text', JSON: 'json' } },
     SpreadsheetApp: { openById: () => book, flush() {},
+      newDataValidation:()=>({requireValueInList(){return this;},setAllowInvalid(){return this;},build(){return {};}}),
       BorderStyle: { SOLID: 'SOLID', SOLID_MEDIUM: 'SOLID_MEDIUM' } },
     PropertiesService: { getScriptProperties: () => ({
       getProperty: key => properties.get(key),
@@ -123,9 +128,9 @@ function runTests() {
   assert.ok(h.post({ ...sample, requestId: 'a'.repeat(16), rows: [['erreur']] }).startsWith('error:'));
   const second = { ...sample, requestId: 'test-receipt-00000002', tenue: 'Deuxième tenue' };
   assert.equal(h.post(second), 'ok');
-  assert.equal(h.cells[10], undefined);
+  assert.ok(String(h.cells[10][0]).startsWith('Catégorie : '));
   assert.equal(h.cells[11], undefined);
-  assert.equal(h.cells[12][0], 'Nom\nDeuxième tenue');
+  assert.equal(h.cells[13][0], 'Nom\nDeuxième tenue');
   const failing = harness([], { failWriting: true });
   assert.ok(failing.post(sample).startsWith('error:'));
   assert.ok(failing.post(sample).includes('précédent commencé'));
