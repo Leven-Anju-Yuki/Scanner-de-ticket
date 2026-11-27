@@ -119,7 +119,7 @@ async function sendToSheets() {
   const tenue = document.querySelector(".tenue-title").textContent.trim();
   const merge = typeof CoutureHistory !== "undefined" ? CoutureHistory.prepare(rows) : {};
   if (merge === null) return;
-  const payload = { rows, total, tenue, ...merge, purchaseDates };
+  const payload = { rows, total, tenue, ...merge, ...(purchaseDates.some(Boolean) ? { purchaseDates } : {}) };
   const identity = { ...payload }; delete identity.accessCode; delete identity.googleAccessToken;
   const serialized = JSON.stringify(identity);
   const requestId = submissionId(serialized);
