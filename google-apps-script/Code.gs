@@ -17,7 +17,7 @@ function authorizeGoogleConnection() {
 function doGet() {
   // Diagnostic public sans accès au tableur ni donnée personnelle.
   const googleClientId = PropertiesService.getScriptProperties().getProperty("GOOGLE_OAUTH_CLIENT_ID") || GOOGLE_WEB_CLIENT_ID;
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, version: APP_VERSION, formatting: "existing-template", history: "google-oauth", bilan: "metadata-v1", editor: "outfit-v1", tracking: "server-and-sheet-v1", googleClientId }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, version: APP_VERSION, formatting: "existing-template", history: "google-oauth", bilan: "metadata-v1", editor: "outfit-v1", tracking: "editable-dates-v2", googleClientId }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 

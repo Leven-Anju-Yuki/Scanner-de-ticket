@@ -2,7 +2,7 @@
 const TRACKING_HEADERS = ['Catégorie', 'Date d’achat', 'Premier envoi', 'Dernière modification'];
 function trackingISO(value) {
   if (!value) return '';
-  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : '';
+  if (Object.prototype.toString.call(value) === '[object Date]') return Number.isFinite(value.getTime()) ? value.toISOString() : '';
   return /^\d{4}-\d{2}-\d{2}T/.test(String(value)) && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : '';
 }
 function trackingDate(value) {
@@ -11,6 +11,12 @@ function trackingDate(value) {
   let raw = String(value).trim();
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) raw = raw.split('/').reverse().join('-');
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) && Number.isFinite(Date.parse(raw)) && new Date(raw).toISOString().slice(0, 10) === raw ? raw : '';
+}
+function trackingEditedStamp(value) {
+  if(!value)return '';
+  const iso=trackingISO(value);if(iso)return iso;
+  const day=trackingDate(value);if(day)return new Date(day+'T12:00:00Z').toISOString();
+  throw new Error('Date non comprise : utilise une date du calendrier ou une date ISO.');
 }
 function trackingBlocks(sheet) {
   if (!sheet.getLastRow()) return [];
@@ -35,7 +41,7 @@ function trackingWriteInfo(book, block, fields, at, created) {
   const infos = readBilanInfos(book), old = infos.get(block.infoId);
   const sheet = trackingInfoSheet(book), row = old ? old.row : sheet.getLastRow() + 1;
   const materialType = fields.materialType || (old ? old.values[3] || 'Inconnu' : 'Inconnu');
-  const original = old ? trackingISO(old.values[7]) || created || '' : created || '';
+  const original = Object.prototype.hasOwnProperty.call(fields,'createdOverride') ? trackingISO(fields.createdOverride) : old ? trackingISO(old.values[7]) || created || '' : created || '';
   const metadata = [fields.category, materialType, fields.date || ''];
   const values = [block.infoId, literalText(block.name), ...metadata, at || '', JSON.stringify(metadata), original];
   sheet.getRange(row, 1, 1, 8).setNumberFormat('@').setValues([values]);
@@ -86,7 +92,7 @@ function trackingWriteSummary(sheet, block, fields) {
   for (const column of [1, 3, 5]) sheet.getRange(row, column, 1, 2).merge();
   range.setBackground('#fff8fc').setFontFamily('Segoe UI').setFontSize(10).setFontColor('#6b5268')
     .setFontWeight('normal').setVerticalAlignment('middle').setHorizontalAlignment('left').setWrap(false);
-  sheet.getRange(row, 1).setNote('couture:fiche-resume — catégorie et achat modifiables ; les horodatages sont conservés automatiquement.');
+  sheet.getRange(row, 1).setNote('couture:fiche-resume — dates automatiques. Catégorie, achat, création (E) et modification (G) peuvent être corrigés manuellement.');
   sheet.getRange(row, 1, 1, 2).setDataValidation(SpreadsheetApp.newDataValidation()
     .requireValueInList(CoutureBilan.categories.map(category => 'Catégorie : ' + category), true).setAllowInvalid(false).build());
   sheet.getRange(row, 3, 1, 2).setNumberFormat('"Achat : "dd/MM/yyyy');
@@ -132,6 +138,8 @@ function onEdit(e) {
   if (!lock.tryLock(15000)) throw new Error('Une autre modification est en cours : réessaie.');
   try {
     const now = new Date().toISOString();
+    const firstColumn=e.range.getColumn?.()||0,lastColumn=e.range.getLastColumn?.()||0;
+    const touches=column=>firstColumn>0&&firstColumn<=column&&lastColumn>=column;
     if (name === SHEET_NAME) {
       const blocks = trackingBlocks(sheet).filter(b => b.start <= e.range.getLastRow() && b.end + 1 >= e.range.getRow());
       for (const block of blocks.slice().reverse()) {
@@ -141,19 +149,25 @@ function onEdit(e) {
         const categoryInput = summary ? String(summary[0]).replace(/^Catégorie\s*:\s*/i, '') : old[0];
         const category = CoutureBilan.categories.includes(categoryInput) ? categoryInput : info?.values[2] || CoutureBilan.category(block.name);
         const date = trackingDate(summary ? summary[2] : old[1]);
-        const created = trackingISO(info?.values[7]) || trackingISO(old[2]);
-        trackingWriteInfo(e.source, block, { category, date }, now, created);
-        trackingWriteBlock(sheet, block, { category, date, created, modified: now });
+        const creationEdited=inSummary&&touches(5), modificationEdited=inSummary&&touches(7);
+        const created = creationEdited ? trackingEditedStamp(summary[4]) : trackingISO(info?.values[7]) || trackingISO(old[2]);
+        const modified = modificationEdited ? trackingEditedStamp(summary[6]) : now;
+        trackingWriteInfo(e.source, block, { category, date, ...(creationEdited?{createdOverride:created}:{}) }, modified, created);
+        trackingWriteBlock(sheet, block, { category, date, created, modified });
       }
       trackingPositionCharts(e.source);
-    } else if (name === BILAN_INFO_SHEET && e.range.getLastRow() > 1 && e.range.getColumn() <= 5 && e.range.getLastColumn() >= 3) {
+    } else if (name === BILAN_INFO_SHEET && e.range.getLastRow() > 1 && firstColumn <= 8 && lastColumn >= 3) {
       const infos = readBilanInfos(e.source);
       for (const [id, info] of infos) {
         if (info.row < e.range.getRow() || info.row > e.range.getLastRow()) continue;
         const metadata = info.values.slice(2, 5);
         if (!CoutureBilan.categories.includes(metadata[0])) continue;
-        sheet.getRange(info.row, 6, 1, 2).setNumberFormat('@').setValues([[now, JSON.stringify(metadata)]]);
-        trackBilanCorrection(e.source, id, metadata[0], trackingDate(metadata[2]), now);
+        const modified=touches(6)?trackingEditedStamp(sheet.getRange(info.row,6).getValues()[0][0]):now;
+        const created=touches(8)?trackingEditedStamp(sheet.getRange(info.row,8).getValues()[0][0]):trackingISO(info.values[7]);
+        sheet.getRange(info.row, 6, 1, 2).setNumberFormat('@').setValues([[modified, JSON.stringify(metadata)]]);
+        sheet.getRange(info.row,8).setNumberFormat('@').setValue(created);
+        const sourceSheet=e.source.getSheetByName(SHEET_NAME),block=trackingBlocks(sourceSheet).find(b=>b.infoId===id);
+        if(block)trackingWriteBlock(sourceSheet,block,{category:metadata[0],date:trackingDate(metadata[2]),created,modified});
       }
     }
   } finally { lock.releaseLock(); }

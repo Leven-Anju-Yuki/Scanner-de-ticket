@@ -24,6 +24,12 @@ Un prix manuel est conservé ; modifier la quantité ou le tarif relance son cal
 
 ## Envoi dans le Sheets existant
 
+### Dates de création et de modification
+
+Valider une nouvelle fiche enregistre automatiquement sa date de création côté serveur. Ajouter des articles à une fiche existante ou enregistrer ses modifications conserve sa date de création et remplace sa dernière date de modification. Aucun champ de date n’est obligatoire pour cette opération. La date d’achat du ticket reste distincte.
+
+Pour une saisie en retard, les champs « Date de création » et « Dernière modification » sont corrigeables dans l’accordéon, puis enregistrés avec la fiche. Ces corrections sont également possibles dans le bandeau de Feuille 1 : création en E:F et modification en G. Le suivi conserve une correction volontaire ; le prochain ajout remet automatiquement la modification à l’heure du nouvel enregistrement. Une nouvelle fiche n’a pas encore de date de modification tant qu’elle n’est pas modifiée. Les anciennes fiches sans date de création connue ne sont pas datées arbitrairement.
+
 Le bouton Enregistrer envoie les données à « robe », onglet « Feuille 1 ».
 Aucun enregistrement à chaque frappe. Le style des nouveaux blocs est repris automatiquement
 du premier tableau existant, sans modifier le CSS du site ni les anciens tableaux.

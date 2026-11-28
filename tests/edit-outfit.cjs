@@ -28,4 +28,7 @@ h=app({formula:true});h.payload.items.push({row:null,values:['Bouton','0002','',
 h=app();h.cells[1][5].v='=SUM(F3:F3)';let block=h.context.readOutfits(h.sheet)[0];h.payload.targetVersion=block.version;h.payload.items[0].values[4]='20';assert.throws(()=>h.save(h.payload),/calculée/);assert.equal(h.writes(),0);
 h=app();h.payload.items[0].values[0]='=IMPORTXML("x")';h.save(h.payload);assert.equal(h.cells[1][0].v[0],"'");
 h=app({failFlush:true});h.payload.items[0].values[4]='11';assert.throws(()=>h.save(h.payload),/perdue/);const after=h.writes();assert.throws(()=>h.save(h.payload),/précédente non confirmée/);assert.equal(h.writes(),after);
-console.log('OK : édition authentifiée de la fiche existante, conflits, formules, notes, zéros des références, total, premier envoi, ajout et rejouabilité sans doublon.');
+h=app();h.payload.dates={createdAt:'2026-10-30T09:15:00.000Z',modifiedAt:'2026-11-25T17:30:00.000Z'};h.payload.dateVersion=JSON.stringify(['2026-11-01T12:00:00.000Z','2026-11-26T12:00:00Z']);h.save(h.payload);assert.equal(h.sheet.profile.created,h.payload.dates.createdAt);assert.equal(h.sheet.profile.modified,h.payload.dates.modifiedAt);assert.equal(h.cells[3][5].v,12,'Une correction de dates ne change aucun montant');
+h=app();h.payload.dates={createdAt:'2026-10-30T09:15:00.000Z'};h.payload.dateVersion='version périmée';assert.throws(()=>h.save(h.payload),/dates ont changé/);assert.equal(h.writes(),0);
+h=app();h.payload.dates={modifiedAt:'date invalide'};assert.throws(()=>h.save(h.payload),/Date de suivi invalide/);assert.equal(h.writes(),0);
+console.log('OK : édition authentifiée, dates automatiques corrigeables, conflits de dates, formules, notes, références et réessai sans doublon.');

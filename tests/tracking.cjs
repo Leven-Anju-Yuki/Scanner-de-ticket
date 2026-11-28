@@ -30,4 +30,8 @@ h.cells[summaryRow-1][0]='Catégorie : Matériel';h.context.onEdit({source:h.boo
 const occupied=harness([['Remarque à conserver','','','','','','Texte existant']]);occupied.context.trackSavedOutfit(occupied.sheet,{start:1},{...payload,action:'merge'},new Date(second));
 assert.ok(occupied.cells.some(row=>row[0]==='Remarque à conserver'&&row[6]==='Texte existant'),'Une ligne occupée est décalée, jamais écrasée');
 assert.doesNotMatch(fs.readFileSync('google-apps-script/Tracking.gs','utf8'),/UrlFetchApp|ScriptApp|openById/);
-console.log('OK : premier envoi immuable, dernière modification remplacée, dates de ticket distinctes, rejeu idempotent, fiches anciennes et modifications manuelles synchronisées.');
+const correctedCreation='2026-10-25T09:00:00.000Z',correctedModification='2026-11-26T16:00:00.000Z';
+h.cells[summaryRow-1][4]=new Date(correctedCreation);h.context.onEdit({source:h.book,range:{getSheet:()=>h.sheet,getRow:()=>summaryRow,getLastRow:()=>summaryRow,getColumn:()=>5,getLastColumn:()=>6}});assert.equal(at(10).toISOString(),correctedCreation);assert.equal(h.infoSheet.getRange(2,8).getValues()[0][0],correctedCreation);
+h.cells[summaryRow-1][6]=new Date(correctedModification);h.context.onEdit({source:h.book,range:{getSheet:()=>h.sheet,getRow:()=>summaryRow,getLastRow:()=>summaryRow,getColumn:()=>7,getLastColumn:()=>7}});assert.equal(at(11).toISOString(),correctedModification);assert.equal(at(10).toISOString(),correctedCreation);
+h.context.trackSavedOutfit(h.sheet,block,{...payload,action:'merge'},new Date(third));assert.equal(at(10).toISOString(),correctedCreation,'Un nouvel ajout conserve la date de création corrigée');assert.equal(at(11).toISOString(),third,'Le nouvel ajout reprend automatiquement la dernière date de modification');
+console.log('OK : création et modification automatiques, corrections manuelles conservées, prochain ajout horodaté, dates de ticket distinctes et rejeu idempotent.');

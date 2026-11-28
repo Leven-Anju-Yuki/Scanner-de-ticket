@@ -11,6 +11,7 @@ var AtelierLibraryCore = (function () {
   }
   function draft(outfit) {
     return { targetId: outfit.id, targetVersion: outfit.version, infoId: outfit.infoId, metadataVersion: outfit.info?.metadataVersion || JSON.stringify(['','','']),
+      dateVersion: JSON.stringify([outfit.info?.createdAt || '',outfit.info?.modifiedAt || '']),
       patch: { category: outfit.category, materialType: outfit.info?.materialType || 'Inconnu', date: outfit.info?.date || '' },
       items: outfit.rows.map(row => ({ row: row.row, values: row.values.map(value => String(value ?? '')), note: String(row.note || ''), formulaColumns: row.formulaColumns || [] })) };
   }
@@ -32,6 +33,7 @@ var AtelierLibraryCore = (function () {
   }
   function payload(changes) {
     return { targetId: changes.targetId, targetVersion: changes.targetVersion, infoId: changes.infoId, metadataVersion: changes.metadataVersion,
+      ...(changes.dates ? {dates:{...changes.dates},dateVersion:changes.dateVersion}:{}),
       patch: { ...changes.patch }, items: changes.items.map(({row, values, note}) => ({row, values: values.slice(), note})) };
   }
   return { join, draft, total, recalculate, payload };

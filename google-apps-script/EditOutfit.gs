@@ -5,13 +5,15 @@ function editOutfitResponse(data) {
       !/^[a-zA-Z0-9-]{16,80}$/.test(data.requestId || '') || !Array.isArray(data.items) || !data.items.length || data.items.length > 500)
     throw new Error('Fiche à modifier invalide.');
   const metadata = validateBilanPatch({ ...data, id: data.infoId, metadataVersion: data.metadataVersion, sourceVersion: data.targetVersion, patch: data.patch });
+  const dates = data.dates || {};
+  if(typeof dates!=='object'||Array.isArray(dates)||Object.keys(dates).some(key=>!['createdAt','modifiedAt'].includes(key))||Object.values(dates).some(value=>typeof value!=='string'||(value!==''&&(!/^\d{4}-\d{2}-\d{2}T/.test(value)||!Number.isFinite(Date.parse(value))||new Date(value).toISOString()!==value))))throw new Error('Date de suivi invalide.');
   for (const item of data.items) if (!item || !Array.isArray(item.values) || item.values.length !== 6 ||
       item.values.some(value => typeof value !== 'string' || value.length > 2000) || typeof item.note !== 'string' || item.note.length > 10000)
     throw new Error('Articles invalides.');
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const properties = PropertiesService.getScriptProperties(), receiptKey = 'edit:' + data.requestId;
-    const fingerprint = historyHash(JSON.stringify({ targetId: data.targetId, version: data.targetVersion, items: data.items, infoId: data.infoId, metadataVersion: data.metadataVersion, patch: metadata }));
+    const fingerprint = historyHash(JSON.stringify({ targetId: data.targetId, version: data.targetVersion, items: data.items, infoId: data.infoId, metadataVersion: data.metadataVersion, patch: metadata, dates, dateVersion:data.dateVersion }));
     const saved = properties.getProperty(receiptKey);
     if (saved) {
       const receipt = JSON.parse(saved);
@@ -27,6 +29,7 @@ function editOutfitResponse(data) {
     const info = readBilanInfos(book).get(data.infoId);
     const currentMeta = info ? info.values.slice(2, 5) : ['', '', ''];
     if (JSON.stringify(currentMeta) !== data.metadataVersion) throw new Error('Les informations ont changé depuis un autre appareil. Actualise avant d’enregistrer.');
+    if(Object.keys(dates).length && JSON.stringify([trackingISO(info?.values[7]),trackingISO(info?.values[5])])!==data.dateVersion)throw new Error('Les dates ont changé depuis un autre appareil. Actualise avant d’enregistrer.');
     const existing = data.items.filter(item => item.row !== null), additions = data.items.filter(item => item.row === null);
     if (existing.length !== block.rows.length || existing.some((item, index) => item.row !== block.rows[index].row) ||
         data.items.some((item, index) => index < existing.length ? item.row === null : item.row !== null))
@@ -68,9 +71,11 @@ function editOutfitResponse(data) {
     if (additions.length && formula && !/^=SUM\([A-Z]+\d+(?::[A-Z]+\d+)?\)$/i.test(formula)) throw new Error('Ce total utilise une formule personnalisée : l’ajout de lignes nécessite une vérification dans Sheets.');
     const oldTotal = CoutureBilan.money(footer.getDisplayValue());
     if (oldTotal === null) throw new Error('Le total de cette fiche est invalide : vérifie-le avant de modifier les articles.');
-    const oldTracking = trackingFields(sheet, tracked), created = trackingISO(info?.values[7]) || trackingISO(oldTracking[2]);
+    const oldTracking = trackingFields(sheet, tracked), originalCreated = trackingISO(info?.values[7]) || trackingISO(oldTracking[2]);
+    const created = Object.prototype.hasOwnProperty.call(dates,'createdAt') ? dates.createdAt : originalCreated;
     const metaChanged = JSON.stringify(metadata) !== JSON.stringify(currentMeta);
-    if (!changes.length && !additions.length && !metaChanged) return editOutfitOutput(info?.values[5] || null);
+    const datesChanged=Object.keys(dates).some(key=>dates[key]!==trackingISO(info?.values[key==='createdAt'?7:5]));
+    if (!changes.length && !additions.length && !metaChanged && !datesChanged) return editOutfitOutput(info?.values[5] || null);
     properties.setProperty(receiptKey, JSON.stringify({ hash: fingerprint, status: 'pending' }));
     // Toutes les vérifications précèdent les premières écritures. Les lignes existantes restent en place.
     if (newRows.length) sheet.insertRowsBefore(block.end, newRows.length);
@@ -93,8 +98,8 @@ function editOutfitResponse(data) {
       const newPaid = sheet.getRange(block.start + 1, block.priceColumn, end - block.start - 1, 1).getDisplayValues().reduce((sum, row) => sum + (CoutureBilan.money(row[0]) || 0), 0);
       if (newPaid !== oldPaid) totalCell.setValue((oldTotal + newPaid - oldPaid) / 100);
     }
-    const at = new Date().toISOString(), updated = { ...tracked, end };
-    trackingWriteInfo(book, updated, { category: metadata[0], materialType: metadata[1], date: metadata[2] }, at, created);
+    const at = Object.prototype.hasOwnProperty.call(dates,'modifiedAt') ? dates.modifiedAt : new Date().toISOString(), updated = { ...tracked, end };
+    trackingWriteInfo(book, updated, { category: metadata[0], materialType: metadata[1], date: metadata[2], ...(Object.prototype.hasOwnProperty.call(dates,'createdAt')?{createdOverride:created}:{}) }, at, created);
     trackingWriteBlock(sheet, updated, { category: metadata[0], date: metadata[2], created, modified: at });
     trackingPositionCharts(book); SpreadsheetApp.flush();
     properties.setProperty(receiptKey, JSON.stringify({ hash: fingerprint, status: 'ok', savedAt: at }));

@@ -46,7 +46,13 @@ var AtelierLibrary = (function () {
     if (current.patch.category === 'Matériel') field('Type de matériel', select(['Inconnu','Réutilisable','Consommable'], current.patch.materialType, 'Type de matériel', value => { changed(outfit).patch.materialType = value; mark(outfit); }));
     const stamps = node('p', null, 'outfit-stamps');
     const date = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('fr-FR') : 'non renseigné';
-    stamps.textContent = 'Premier envoi : ' + date(outfit.info?.createdAt) + ' · Dernière modification : ' + date(outfit.info?.modifiedAt);
+    stamps.textContent = 'Dates automatiques à l’enregistrement. Tu peux les corriger ci-dessus si tu saisis une fiche en retard.';
+    function localTime(value){if(!value||!Number.isFinite(Date.parse(value)))return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+    for(const [key,label]of [['createdAt','Date de création'],['modifiedAt','Dernière modification']]){
+      field(label,input(label,localTime(current.dates?.[key]??outfit.info?.[key]),value=>{
+        const change=changed(outfit);change.dateVersion=change.dateVersion||JSON.stringify([outfit.info?.createdAt||'',outfit.info?.modifiedAt||'']);change.dates=change.dates||{};change.dates[key]=value?new Date(value).toISOString():'';mark(outfit);
+      },'datetime-local'));
+    }
     const scroll = node('div', null, 'outfit-table-scroll'); scroll.tabIndex = 0; scroll.setAttribute('role','region'); scroll.setAttribute('aria-label','Articles de ' + outfit.name);
     const table = node('table', null, 'outfit-table'), thead = node('thead'), head = node('tr');
     const labels = ['Article','Référence','Largeur (cm)','Longueur / quantité','Tarif','Prix payé','Note'];
