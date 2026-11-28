@@ -1,5 +1,16 @@
 ﻿# Scanner de tickets couture
 
+## Dernières modifications
+
+Les quatre dernières descriptions de modifications avaient été rédigées en anglais. Voici leur résumé en français :
+
+- `62e77d4` : ajout du bouton pour vider complètement le formulaire et remplacer son brouillon par un formulaire vide.
+- `bff9005` : retrait des aperçus de démonstration ; l’application utilise les données du vrai Google Sheets après connexion.
+- `b6fb86c` : affichage du premier nouvel article après le scan d’un ticket sur téléphone.
+- `bb5fb00` : ajout des tenues dans des accordéons modifiables, amélioration des graphiques, du scan et des mises à jour sur téléphone.
+
+Les commentaires explicatifs, la documentation et les prochaines descriptions de modifications sont rédigés en français.
+
 Application statique HTML/CSS/JavaScript compatible GitHub Pages.
 Ouvrir avec Live Server (port 5501), HTTPS ou localhost pour la PWA.
 
