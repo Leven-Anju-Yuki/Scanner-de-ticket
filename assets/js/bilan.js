@@ -7,7 +7,7 @@ var CoutureDashboard = (function () {
   function status(message) { $('bilanStatus').textContent = message; }
   function readLocal(name, fallback) { try { return JSON.parse(localStorage.getItem(name)) || fallback; } catch (_) { return fallback; } }
   function store(name, value) { try { localStorage.setItem(name, JSON.stringify(value)); return true; } catch (_) { return false; } }
-  function records() { return CoutureBilan.prepare(snapshot?.records || [], overrides, $('bilanTests').checked); }
+  function records() { return CoutureBilan.prepare(snapshot?.records || [], overrides, false); }
   function visible() { return CoutureBilan.filter(records(), $('bilanSearch').value, $('bilanCategory').value, $('bilanSort').value); }
   function select(options, value, label, change) {
     const el = document.createElement('select'); el.setAttribute('aria-label', label);
@@ -108,10 +108,11 @@ var CoutureDashboard = (function () {
   $('showBilan').addEventListener('click', () => {if(typeof AtelierRouter==='undefined')open(true);}); $('showScanner').addEventListener('click', () => {if(typeof AtelierRouter==='undefined')open(false);});
   $('bilanRefresh').addEventListener('click', refresh); $('bilanConnect').addEventListener('click', () => CoutureHistory.signIn());
   $('bilanDisconnect').addEventListener('click', () => document.getElementById('historyDisconnect').click());
-  ['bilanSearch', 'bilanCategory', 'bilanSort', 'bilanTests'].forEach(id => $(id).addEventListener(id === 'bilanSearch' ? 'input' : 'change', render));
+  ['bilanSearch', 'bilanCategory', 'bilanSort'].forEach(id => $(id).addEventListener(id === 'bilanSearch' ? 'input' : 'change', render));
   $('bilanPrint').addEventListener('click', () => window.print());
   $('bilanExport').addEventListener('click', () => BilanExport.download(visible(), snapshot.syncedAt));
   snapshot = readLocal(key, null); if (!Array.isArray(snapshot?.records) || !Number.isFinite(Date.parse(snapshot?.syncedAt))) snapshot = null;
+  if(snapshot?.records.some(row=>/de démonstration|test fictif/.test(row.name||''))){snapshot=null;try{localStorage.removeItem(key);}catch(_){}}
   overrides = readLocal(categoryKey, {});
   function connected() { $('bilanConnect').hidden = true; $('bilanDisconnect').hidden = false; if (active) refresh(); }
   // Appelé seulement après la confirmation « ok » du serveur d'enregistrement.

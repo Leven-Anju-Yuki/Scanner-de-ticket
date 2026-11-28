@@ -85,7 +85,7 @@ var AtelierLibrary = (function () {
     if (!CoutureHistory.isConnected()) host.appendChild(node('p','Copie hors connexion. Connecte-toi pour enregistrer tes modifications.','library-hint'));
   }
   function render() {
-    const rows=all().filter(outfit=>$('libraryTests').checked||!outfit.test), query=CoutureBilan.normalize($('librarySearch').value),cat=$('libraryCategory').value;
+    const rows=all().filter(outfit=>!outfit.test), query=CoutureBilan.normalize($('librarySearch').value),cat=$('libraryCategory').value;
     const visible=rows.filter(outfit=>CoutureBilan.normalize(outfit.name).includes(query)&&(!cat||outfit.category===cat));
     if($('librarySort').value!=='order')visible.sort((a,b)=>((a.cents||0)-(b.cents||0))*($('librarySort').value==='desc'?-1:1));
     $('libraryCount').textContent=snapshot?rows.length+' création'+(rows.length>1?'s':'')+' dans ton atelier':'Tes tenues, rangées au même endroit.';
@@ -141,8 +141,9 @@ var AtelierLibrary = (function () {
   function focus(id){openIds.add(id);$('librarySearch').value='';$('libraryCategory').value='';if(typeof AtelierRouter!=='undefined')AtelierRouter.go('tenues');else open(true);render();$('outfit-'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'});}
   for(const id of ['atelierConnect','libraryConnect'])$(id).addEventListener('click',()=>CoutureHistory.signIn());
   $('atelierDisconnect').addEventListener('click',()=>$('historyDisconnect').click());$('libraryReload').addEventListener('click',()=>refresh());
-  for(const id of ['librarySearch','libraryCategory','librarySort','libraryTests'])$(id).addEventListener(id==='librarySearch'?'input':'change',render);
+  for(const id of ['librarySearch','libraryCategory','librarySort'])$(id).addEventListener(id==='librarySearch'?'input':'change',render);
   snapshot=local(cacheKey,null);if(!Array.isArray(snapshot?.outfits)||!Array.isArray(snapshot?.records)||!Number.isFinite(Date.parse(snapshot?.syncedAt)))snapshot=null;
+  if(snapshot?.outfits.some(row=>/^demo-/.test(row.id))){snapshot=null;try{localStorage.removeItem(cacheKey);}catch(_){}}
   drafts=local(draftKey,{});if(!drafts||Array.isArray(drafts)||typeof drafts!=='object')drafts={};
   return{open,connected,ready,disconnected,refresh,focus,saveDrafts,isSaving:()=>saving.size>0,afterSave:()=>{if(active)refresh();}};
 })();

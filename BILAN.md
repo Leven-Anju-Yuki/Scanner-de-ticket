@@ -47,7 +47,7 @@ Les catégories déduites de mots explicites du nom sont des propositions. Les a
 ## Validation et déploiement
 
 - `npm test` : scanner, calculs, enregistrements, OAuth, historique, PWA, bilan, export XLSX, corrections et conflits.
-- `node tools/preview-bilan.cjs` : aperçu fictif sur http://127.0.0.1:8766, envoi des tickets désactivé et accès Google remplacé par un mock. Arrêter par Ctrl+C. Le vrai OAuth reste configuré pour GitHub Pages.
+- `node tools/preview-bilan.cjs` : ancienne adresse locale redirigée vers le site publié. Aucune donnée de démonstration ni API simulée dans cette entrée. Les fiches réelles sont chargées depuis Sheets après connexion Google sur GitHub Pages. Les projets de test restent exclus de l’affichage et des indicateurs, sans option pour les afficher.
 - `npm run google:pull` : comparer le code distant avant publication.
 - `npm run google:prepare` : préparer Code, Formatting, History, HistoryCore, Bilan, BilanInfo et BilanCore en préservant le manifeste distant.
 - Publier les fichiers préparés avec clasp puis actualiser le déploiement existant, en conservant son identifiant et ses permissions.
