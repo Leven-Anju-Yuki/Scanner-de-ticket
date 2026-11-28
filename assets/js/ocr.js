@@ -111,6 +111,25 @@ function importReceipt(text, confidence, fileKey = "") {
     item.textContent = message;
     warnings.appendChild(item);
   }
+  // Proposer une correction séparée : seule une validation explicite touche le nom.
+  if (typeof CoutureProductNames !== 'undefined') {
+    const rows=Array.from(tbody.querySelectorAll('tr')).filter(row=>row.dataset.receiptKey===key);
+    rows.forEach((row,index)=>{
+      const original=row.children[0].textContent, proposed=CoutureProductNames.suggest(original);
+      if(!proposed)return;
+      const item=document.createElement('li');item.textContent='Article '+(index+1)+' : nom lu « '+original+' ». Proposition : « '+proposed+' ». ';
+      const button=document.createElement('button');button.type='button';button.textContent='Utiliser ce nom uniquement';
+      button.addEventListener('click',()=>{
+        if(document.getElementById('sendToSheet').disabled)return;
+        if(row.children[0].textContent!==original){button.disabled=true;item.textContent='Le nom a déjà été corrigé : ta saisie est conservée.';return;}
+        row.children[0].textContent=proposed;button.disabled=true;
+        document.getElementById('ocrReviewed').checked=false;
+        if(typeof CoutureHistory!=='undefined')CoutureHistory.refresh();
+        if(typeof CoutureDraft!=='undefined')CoutureDraft.save();
+      });item.appendChild(button);warnings.appendChild(item);
+      document.getElementById('ocrResult').open=true;
+    });
+  }
   document.getElementById("ocrText").textContent = text || "(Aucun texte lu)";
   document.getElementById("ocrResult").hidden = false;
   if (added) {

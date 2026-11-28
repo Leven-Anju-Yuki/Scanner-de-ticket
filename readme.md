@@ -98,6 +98,12 @@ Aucun article de test n'est envoyé à la feuille principale.
 
 ## OCR
 
+### Aide à la correction des noms
+
+Les espaces oubliés ou ajoutés au milieu d’un mot et certaines lettres mal lues donnent lieu à une proposition séparée. Le bouton « Utiliser ce nom uniquement » modifie uniquement la cellule du nom, après validation. Une correction manuelle plus récente est conservée. Les références, dimensions, quantités, tarifs, prix payés et dates ne sont pas modifiés par cette aide. Le total n’est pas recalculé par ce bouton.
+
+Le dictionnaire contient du vocabulaire couture, notamment des libellés consultés dans les rubriques [Burlington](https://www.tissusdesursules.fr/662-burlington) et [Polaire](https://www.tissusdesursules.fr/712-polaire) de Tissus des Ursules. Ce n’est pas une recherche en direct dans tout le catalogue ni une identification garantie par référence. Aucun prix du site n’est importé. Le texte du ticket reste disponible pour vérification et l’envoi vers Sheets reste explicite.
+
 Choisir une photo JPG/PNG du ticket, nette, droite et éclairée, de 20 Mo maximum.
 Le moteur Tesseract français lit la photo dans le navigateur. Son moteur et son modèle
 sont téléchargés ; la photo n'est pas envoyée à Google, Gemini ou un serveur OCR.
