@@ -42,21 +42,26 @@ var CoutureDashboard = (function () {
   function render() {
     $('bilanCards').hidden = !snapshot;
     $('bilanChartGroup').hidden = !snapshot;
+    $('bilanHighlights').hidden = !snapshot;
+    $('bilanWelcome').hidden = Boolean(snapshot);
     const rows = records(), stats = CoutureBilan.stats(rows), filtered = visible();
-    const cards = [ ['Dépenses totales', euro(stats.total)], ['Créations hors matériel', stats.count], ['Vêtements classés', stats.garments], ['Coût moyen d’un vêtement', euro(stats.average)],
-      ['Matériel', euro(stats.totals['Matériel'])], ['Vêtements', euro(stats.totals['Vêtements'])], ['Accessoires et crochet', euro(stats.totals['Accessoires et crochet'])],
-      ['Création la plus coûteuse', stats.highest ? stats.highest.name + ' · ' + euro(stats.highest.cents) : 'Non disponible'],
-      ['Création la moins coûteuse', stats.lowest ? stats.lowest.name + ' · ' + euro(stats.lowest.cents) : 'Non disponible'] ];
+    const cards = [ ['Budget de mon atelier', euro(stats.total)], ['Créations hors matériel', stats.count], ['Moyenne par vêtement classé', euro(stats.average)], ['Matériel', euro(stats.totals['Matériel'])] ];
     $('bilanCards').replaceChildren(...cards.map(([label, value]) => { const card = text('article', '', 'bilan-card'); card.append(text('span', label), text('strong', value)); return card; }));
+    $('bilanHighlights').replaceChildren(...[
+      ['Vêtements classés',stats.garments],['Accessoires & crochet',euro(stats.totals['Accessoires et crochet'])],
+      ['Le plus grand projet',stats.highest ? stats.highest.name+' · '+euro(stats.highest.cents) : 'À découvrir'],
+      ['Le plus petit budget',stats.lowest ? stats.lowest.name+' · '+euro(stats.lowest.cents) : 'À découvrir']
+    ].map(([label,value])=>{const item=text('div','');item.append(text('span',label),text('strong',value));return item;}));
     const warnings = [...(snapshot?.warnings || [])];
     if (stats.missing) warnings.push(stats.missing + ' prix manquant(s), exclus des calculs monétaires.');
     if (rows.some(row => row.category === 'À classer')) warnings.push('Des créations restent à classer : les indicateurs par catégorie sont provisoires.');
     $('bilanWarnings').replaceChildren(...warnings.map(value => text('li', value)));
     $('bilanSync').textContent = snapshot ? 'Dernière lecture confirmée : ' + new Date(snapshot.syncedAt).toLocaleString('fr-FR') : 'Aucune donnée synchronisée';
-    BilanCharts.donut($('bilanDonut'), stats.totals);
-    BilanCharts.bars($('bilanTop'), rows.filter(r => r.category !== 'Matériel' && r.cents !== null).sort((a, b) => b.cents - a.cents).slice(0, 5));
+    const selectCreation = row => { if(typeof AtelierLibrary!=='undefined')AtelierLibrary.focus(row.id); };
+    BilanCharts.donut($('bilanDonut'), stats.totals, { selected:$('bilanCategory').value, onSelect:category=>{$('bilanCategory').value=category;render();} });
+    BilanCharts.bars($('bilanTop'), rows.filter(r => r.category !== 'Matériel' && r.cents !== null).sort((a, b) => b.cents - a.cents).slice(0, 5), null, {onSelect:selectCreation});
     const valid = filtered.filter(r => r.cents !== null);
-    BilanCharts.bars($('bilanCompare'), filtered, valid.length ? Math.round(valid.reduce((n, r) => n + r.cents, 0) / valid.length) : null);
+    BilanCharts.bars($('bilanCompare'), filtered, valid.length ? Math.round(valid.reduce((n, r) => n + r.cents, 0) / valid.length) : null, {onSelect:selectCreation});
     BilanCharts.cumulative($('bilanEvolution'), rows);
     const materials = rows.filter(r => r.category === 'Matériel');
     const groups = ['Réutilisable', 'Consommable', 'Inconnu'].map((name, index) => ({ name, id: 'material-' + index, cents: materials.filter(r => r.materialType === name).reduce((n, r) => n + (r.cents || 0), 0) }));
@@ -100,7 +105,7 @@ var CoutureDashboard = (function () {
     $('bilanConnect').hidden = false; $('bilanDisconnect').hidden = true;
     render(); status('Déconnecté. Copie locale du bilan effacée de cet appareil.');
   }
-  $('showBilan').addEventListener('click', () => open(true)); $('showScanner').addEventListener('click', () => open(false));
+  $('showBilan').addEventListener('click', () => {if(typeof AtelierRouter==='undefined')open(true);}); $('showScanner').addEventListener('click', () => {if(typeof AtelierRouter==='undefined')open(false);});
   $('bilanRefresh').addEventListener('click', refresh); $('bilanConnect').addEventListener('click', () => CoutureHistory.signIn());
   $('bilanDisconnect').addEventListener('click', () => document.getElementById('historyDisconnect').click());
   ['bilanSearch', 'bilanCategory', 'bilanSort', 'bilanTests'].forEach(id => $(id).addEventListener(id === 'bilanSearch' ? 'input' : 'change', render));
@@ -111,5 +116,5 @@ var CoutureDashboard = (function () {
   function connected() { $('bilanConnect').hidden = true; $('bilanDisconnect').hidden = false; if (active) refresh(); }
   // Appelé seulement après la confirmation « ok » du serveur d'enregistrement.
   function afterSave() { if (CoutureHistory.isConnected()) refresh(); else if (snapshot) status('Une tenue a été enregistrée : reconnecte-toi pour actualiser le bilan.'); }
-  return { connected, disconnected, afterSave };
+  return { connected, disconnected, afterSave, open };
 })();

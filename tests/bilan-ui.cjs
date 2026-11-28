@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 class Element{
- constructor(){this.children=[];this.events={};this.hidden=false;this.value='';this.checked=false;this.disabled=false;this.textContent='';}
+ constructor(){this.children=[];this.events={};this.style={};this.hidden=false;this.value='';this.checked=false;this.disabled=false;this.textContent='';}
  append(...els){this.children.push(...els);}appendChild(el){this.children.push(el);return el;}replaceChildren(...els){this.children=els;}addEventListener(type,fn){this.events[type]=fn;}setAttribute(key,value){this[key]=value;}click(){return this.events.click?.();}
 }
 (async()=>{

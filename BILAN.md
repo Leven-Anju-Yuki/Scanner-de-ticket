@@ -1,5 +1,17 @@
 # Bilan couture
 
+## L’application est l’interface principale
+
+Trois vues partagent la même connexion Google : **Mes tenues** (`#tenues`, accueil), **Scanner un ticket** (`#scanner`) et **Mon bilan** (`#bilan`). Sheets conserve les données. La collection et les graphiques se consultent en portrait sur téléphone ; le scanner conserve son aide au passage en paysage. Les icônes d’installation et d’interface restent les fichiers favicon pref et pref 2 existants.
+
+Chaque tenue s’ouvre dans un accordéon. Les articles, références, mesures, tarifs, prix payés, notes, catégorie et date d’achat sont modifiables. **Enregistrer les modifications** met à jour la fiche existante dans Sheets après confirmation du serveur. La saisie seule reste un brouillon local. Les mesures modifiées avec une unité explicite sont converties en centimètres. Les références restent du texte pour conserver leurs zéros initiaux.
+
+L’action privée `editOutfit` contrôle l’identité Google, la version des cellules et celle des métadonnées avant toute écriture. Les cellules contenant une formule sont protégées. Les cellules inchangées, notes natives et commentaires ne sont pas réécrits. Les nouveaux articles s’insèrent avant le total ; les lignes existantes ne sont ni supprimées ni réordonnées. Le premier envoi reste inchangé et la dernière modification est remplacée. Une requête rejouée garde le même identifiant et ne duplique pas les articles. Une écriture interrompue nécessite une actualisation avant une nouvelle tentative.
+
+Les graphiques du site utilisent des légendes lisibles, une répartition interactive, des barres de comparaison et une courbe cumulée consultable par curseur. Cliquer une création ouvre son accordéon. Les dates manquantes ne sont pas inventées. La copie hors connexion et les brouillons sont effacés à la déconnexion ; le jeton Google reste uniquement en mémoire. Le service worker attend la fin d’un enregistrement et sauvegarde les brouillons avant de recharger l’application.
+
+Tests supplémentaires : `tests/edit-outfit.cjs` et `tests/library.cjs`, avec tableur simulé. Aucun article fictif n’est envoyé au vrai classeur pour ces tests.
+
 Le bilan lit les noms et les totaux calculés par la formule de l’onglet **Bilan couture**, à partir de A8:B. Il ne modifie ni cette formule ni les tableaux de **Feuille 1**.
 
 ## Corrections enregistrées dans Sheets

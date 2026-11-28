@@ -79,6 +79,9 @@ function legacyReceiptRows(articles) {
   return found.length ? found : null;
 }
 function importReceipt(text, confidence, fileKey = "") {
+  // Toujours garder le résultat lisible, même quand aucun article n'est reconnu.
+  document.getElementById("ocrText").textContent = text || "(Aucun texte lu)";
+  document.getElementById("ocrResult").hidden = false;
   const receipt = parseReceipt(text, confidence);
   const key = receiptIdentity(text);
   if (existingReceipt(key, fileKey)) return alreadyImported();
@@ -106,10 +109,12 @@ function importReceipt(text, confidence, fileKey = "") {
   document.getElementById("ocrText").textContent = text || "(Aucun texte lu)";
   document.getElementById("ocrResult").hidden = false;
   if (added) {
+    if (typeof AtelierRouter !== "undefined") AtelierRouter.go('scanner');
     document.getElementById("ocrReviewPanel").hidden = false;
     document.getElementById("ocrReviewed").checked = false;
     document.getElementById("saveStatus").textContent = "Scan ajouté : corrige les cellules si nécessaire avant d’enregistrer.";
     if (typeof CoutureHistory !== "undefined") CoutureHistory.refresh();
+    document.getElementById('ticketTable')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
   }
   debug.textContent = added
     ? added + " article(s) proposé(s). Vérifie les noms, mesures et prix avant l’envoi."
@@ -161,12 +166,16 @@ async function readTicket(event) {
       }
     });
     let result = await worker.recognize(image);
-    if (/(?:[*+•]\s*)?\d{5,8}\s*\//.test(result.data.text) && result.data.confidence < 85) {
+    const score = data => parseReceipt(data.text, data.confidence).articles.reduce((n, a) => n + (a.nom ? 1 : 0) + (a.prix ? 3 : 0) + (a.taille ? 2 : 0) + (a.reference ? 1 : 0), 0);
+    // Une première lecture vide ne doit pas empêcher la seconde lecture.
+    // Les tickets d'autres magasins n'ont pas forcément les références « 123456/ ».
+    if (!parseReceipt(result.data.text, result.data.confidence).articles.length || result.data.confidence < 85) {
       debug.textContent = "Seconde lecture des colonnes du ticket…";
-      await worker.setParameters({ tessedit_pageseg_mode: "11" });
-      const retry = await worker.recognize(image);
-      const score = data => parseReceipt(data.text, data.confidence).articles.reduce((n, a) => n + (a.prix ? 3 : 0) + (a.taille ? 2 : 0) + (a.reference ? 1 : 0), 0);
-      if (score(retry.data) >= score(result.data)) result = retry;
+      try {
+        await worker.setParameters({ tessedit_pageseg_mode: "11" });
+        const retry = await worker.recognize(image);
+        if (score(retry.data) > score(result.data) || (score(retry.data) === score(result.data) && retry.data.confidence > result.data.confidence)) result = retry;
+      } catch (_) { /* Conserver la première lecture si le second passage échoue. */ }
     }
     importReceipt(result.data.text, result.data.confidence, fileKey);
   } catch (error) {

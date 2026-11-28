@@ -34,7 +34,7 @@ function trackingInfoSheet(book) {
 function trackingWriteInfo(book, block, fields, at, created) {
   const infos = readBilanInfos(book), old = infos.get(block.infoId);
   const sheet = trackingInfoSheet(book), row = old ? old.row : sheet.getLastRow() + 1;
-  const materialType = old ? old.values[3] || 'Inconnu' : 'Inconnu';
+  const materialType = fields.materialType || (old ? old.values[3] || 'Inconnu' : 'Inconnu');
   const original = old ? trackingISO(old.values[7]) || created || '' : created || '';
   const metadata = [fields.category, materialType, fields.date || ''];
   const values = [block.infoId, literalText(block.name), ...metadata, at || '', JSON.stringify(metadata), original];

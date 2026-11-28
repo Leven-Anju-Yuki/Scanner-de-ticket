@@ -32,6 +32,8 @@ var CoutureHistory = (function () {
       if (selected) selected = outfits.find(o => o.id === selected.id) || null;
       byId("historyStatus").textContent = "Connecté à Google · " + outfits.length + " tenues disponibles. La recherche utilise uniquement le nom de ta tenue, jamais les tissus des autres projets.";
       renderMatches(); refresh();
+      if (typeof CoutureDashboard !== 'undefined') CoutureDashboard.connected();
+      if (typeof AtelierLibrary !== 'undefined') AtelierLibrary.connected(outfits);
     } catch (error) { if (version === sessionVersion) byId("historyStatus").textContent = "Historique indisponible : " + error.message; }
   }
   function renderMatches() {
@@ -138,11 +140,11 @@ var CoutureHistory = (function () {
           googleToken = result.access_token;
           expiresAt = Date.now() + Math.max(0, Number(result.expires_in || 0) - 30) * 1000;
           connect();
-          if (typeof CoutureDashboard !== "undefined") CoutureDashboard.connected();
         },
         error_callback: () => { byId("historyStatus").textContent = "Connexion annulée ou fenêtre bloquée. Réessaie avec le bouton Google."; }
       });
       byId("historyConnect").disabled = false;
+      if (typeof AtelierLibrary !== 'undefined') AtelierLibrary.ready();
       byId("historyStatus").textContent = "Connecte-toi pour rechercher tes anciennes tenues.";
     } catch (error) { byId("historyStatus").textContent = error.message; }
   }
@@ -150,6 +152,7 @@ var CoutureHistory = (function () {
     sessionVersion++;
     googleToken = ""; expiresAt = 0; outfits = []; selected = null; choices.clear(); lastSaved = "";
     if (typeof CoutureDashboard !== "undefined") CoutureDashboard.disconnected();
+    if (typeof AtelierLibrary !== 'undefined') AtelierLibrary.disconnected();
     renderMatches(); refresh();
     byId("historyDisconnect").hidden = true;
     byId("historyConnect").hidden = false;
@@ -164,5 +167,5 @@ var CoutureHistory = (function () {
   document.querySelector("#ticketTable tbody").addEventListener("click", refresh);
   document.querySelector(".add-row").addEventListener("click", refresh);
   try { localStorage.removeItem("couture:history-code"); } catch (_) {}
-  return { prepare, refresh, afterSave, initGoogle, readBilan: () => api({ action: "bilan" }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
+  return { prepare, refresh, afterSave, initGoogle, readBilan: () => api({ action: "bilan" }), readOutfits: () => api({ action: 'history' }), editOutfit: payload => api({ ...payload, action: 'editOutfit' }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
 })();

@@ -16,7 +16,7 @@ window.addEventListener("offline", networkStatus);
 networkStatus();
 if ("serviceWorker" in navigator) {
  let controller = navigator.serviceWorker.controller, pendingRefresh = false, reloading = false, lastCheck = 0;
- const busy = () => document.getElementById("sendToSheet").disabled;
+ const busy = () => document.getElementById("sendToSheet").disabled || (typeof AtelierLibrary !== 'undefined' && AtelierLibrary.isSaving());
  function safeRefresh(force = false) {
    if (!pendingRefresh || reloading) return;
    const editing = document.activeElement?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
@@ -27,6 +27,10 @@ if ("serviceWorker" in navigator) {
    }
    if (typeof CoutureDraft === "undefined" || !CoutureDraft.save()) {
      updateStatus.textContent = "La sauvegarde locale est indisponible. Termine ton envoi avant d’actualiser.";
+     return;
+   }
+   if (typeof AtelierLibrary !== 'undefined' && !AtelierLibrary.saveDrafts()) {
+     updateStatus.textContent = 'Le brouillon de ta tenue ne peut pas être sauvegardé. Enregistre tes modifications avant d’actualiser.';
      return;
    }
    reloading = true;
@@ -40,9 +44,10 @@ if ("serviceWorker" in navigator) {
  const sendButton = document.getElementById("sendToSheet");
  new MutationObserver(() => safeRefresh()).observe(sendButton, { attributes: true, attributeFilter: ["disabled"] });
  document.addEventListener("focusout", () => setTimeout(() => safeRefresh(), 0));
+ window.addEventListener('atelier:save-state', () => safeRefresh());
  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(registration => {
    updateButton.hidden = false;
-   updateButton.textContent = "Vérifier les mises à jour";
+   updateButton.textContent = "↻ Mettre l’application à jour";
    const activateWaiting = () => { if (registration.waiting) registration.waiting.postMessage({ type: "ACTIVATE_UPDATE" }); };
    registration.addEventListener("updatefound", () => {
      const worker = registration.installing;
@@ -58,12 +63,15 @@ if ("serviceWorker" in navigator) {
        else if (force) updateStatus.textContent = registration.installing || registration.waiting ? "Nouvelle version en cours de téléchargement…" : "Application à jour.";
      } catch (_) { if (force) updateStatus.textContent = "Vérification impossible pour le moment. Réessaie avec une connexion Internet."; }
    }
-   updateButton.onclick = () => { if (pendingRefresh) safeRefresh(true); else check(true); };
+   updateButton.onclick = () => { if (pendingRefresh) return safeRefresh(true); return check(true); };
    document.addEventListener("visibilitychange", () => { if (!document.hidden) { safeRefresh(); check(); } });
    window.addEventListener("online", () => check());
    window.addEventListener("focus", () => check());
    activateWaiting(); check();
- }).catch(() => { help.textContent = "Installation indisponible pour le moment. Tu peux utiliser le site dans ton navigateur."; });
+ }).catch(() => { updateButton.disabled = true; updateStatus.textContent = "Mise à jour indisponible pour le moment. Réouvre le site avec une connexion Internet."; help.textContent = "Installation indisponible pour le moment. Tu peux utiliser le site dans ton navigateur."; });
+} else {
+ updateButton.disabled = true;
+ updateStatus.textContent = "Les mises à jour installables nécessitent un navigateur compatible et une connexion HTTPS.";
 }
 window.addEventListener("beforeinstallprompt", event => {
  event.preventDefault(); deferredPrompt = event; installButton.style.display = "block";

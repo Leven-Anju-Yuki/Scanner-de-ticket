@@ -1,53 +1,48 @@
-// Graphiques SVG autonomes : disponibles hors ligne, sans bibliothèque distante.
+// Les textes restent en HTML pour conserver leur lisibilité sur téléphone.
 var BilanCharts = (function () {
-  const colors = ['#d76dcc', '#6c5ce7', '#e84393', '#9254b3'];
-  const ns = 'http://www.w3.org/2000/svg';
-  const euro = cents => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(cents / 100);
-  function svg(parent, label, height = 270) {
-    const el = document.createElementNS(ns, 'svg'); el.setAttribute('viewBox', '0 0 600 ' + height); el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); parent.replaceChildren(el); return el;
+  const colors=['#bd69a9','#8d78bb','#d8a078','#c1b4c6'],ns='http://www.w3.org/2000/svg';
+  const euro=cents=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(cents/100);
+  const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!=null)node.textContent=value;if(cls)node.className=cls;return node;};
+  function shape(root,tag,attrs,value){const node=document.createElementNS(ns,tag);for(const[key,v]of Object.entries(attrs))node.setAttribute(key,v);if(value!==undefined)node.textContent=value;root.appendChild(node);return node;}
+  function svg(label,viewBox){const node=document.createElementNS(ns,'svg');node.setAttribute('viewBox',viewBox);node.setAttribute('role','img');node.setAttribute('aria-label',label);return node;}
+  function bars(parent,rows,average,options={}){
+    parent.replaceChildren();const list=el('div',null,'chart-bars'),max=Math.max(1,...rows.map(r=>r.cents||0),average||0);
+    rows.forEach((row,index)=>{
+      const item=el(options.onSelect?'button':'div',null,'chart-bar-item');if(options.onSelect){item.type='button';item.addEventListener('click',()=>options.onSelect(row));item.title='Ouvrir cette tenue';}
+      const label=el('span',null,'chart-bar-label');label.append(el('span',row.name),el('strong',row.cents===null?'À vérifier':euro(row.cents)));
+      const track=el('span',null,'chart-bar-track'),fill=el('span',null,'chart-bar-fill');fill.style.width=Math.max(0,(row.cents||0)/max*100)+'%';fill.style.backgroundColor=colors[index%4];track.appendChild(fill);
+      if(average!==null&&average!==undefined){const marker=el('span',null,'chart-average-marker');marker.style.left=average/max*100+'%';track.appendChild(marker);}
+      item.append(label,track);list.appendChild(item);
+    });parent.appendChild(list);
+    if(!rows.length)parent.appendChild(el('p','Aucune création pour ce filtre.','chart-empty'));
+    if(average!==null&&average!==undefined&&rows.length)parent.appendChild(el('p','┊ Moyenne affichée : '+euro(average),'chart-caption'));
   }
-  function shape(root, tag, attrs, text) {
-    const el = document.createElementNS(ns, tag); for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
-    if (text !== undefined) el.textContent = text; root.appendChild(el); return el;
-  }
-  function title(el, text) { shape(el, 'title', {}, text); }
-  function bars(parent, rows, average) {
-    const root = svg(parent, 'Coût des créations en euros. Détails dans le tableau.', Math.max(130, rows.length * 38 + 35));
-    const max = Math.max(1, ...rows.map(r => r.cents || 0), average || 0);
-    rows.forEach((row, i) => {
-      const y = i * 38 + 15;
-      shape(root, 'text', { x: 0, y: y + 15, 'font-size': 13 }, row.name.length > 26 ? row.name.slice(0, 25) + '…' : row.name);
-      const rect = shape(root, 'rect', { x: 205, y, width: Math.max(1, Math.max(0, row.cents || 0) / max * 285), height: 25, rx: 8, fill: colors[i % 4] }); title(rect, row.name + ' : ' + euro(row.cents || 0));
-      shape(root, 'text', { x: 500, y: y + 17, 'font-size': 13 }, row.cents === null ? 'À vérifier' : euro(row.cents));
+  function donut(parent,totals,options={}){
+    parent.replaceChildren();const layout=el('div',null,'chart-donut-layout'),root=svg('Répartition des dépenses en euros','0 0 260 260'),legend=el('div',null,'chart-legend');
+    const total=Object.values(totals).reduce((a,b)=>a+b,0),positive=Object.values(totals).reduce((a,b)=>a+Math.max(0,b),0);let offset=0;
+    shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:'#f1e9ef','stroke-width':24});
+    Object.entries(totals).forEach(([name,value],i)=>{
+      const percent=positive>0?Math.max(0,value)/positive*100:0;
+      if(percent){const size=Math.max(0,percent-.8),circle=shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:colors[i%4],'stroke-width':24,pathLength:100,'stroke-dasharray':size+' '+(100-size),'stroke-dashoffset':-offset,transform:'rotate(-90 130 130)'});shape(circle,'title',{},name+' : '+euro(value));offset+=percent;}
+      const item=el(options.onSelect?'button':'div',null,'chart-legend-item');if(options.onSelect){item.type='button';item.addEventListener('click',()=>options.onSelect(options.selected===name?'':name));item.setAttribute('aria-pressed',String(options.selected===name));}
+      const dot=el('span',null,'legend-dot');dot.style.backgroundColor=colors[i%4];const label=el('span',null,'legend-label');label.append(el('span',name),el('small',percent.toFixed(1)+' % du budget'));item.append(dot,label,el('strong',euro(value)));legend.appendChild(item);
     });
-    if (average !== null && average !== undefined && rows.length) {
-      const x = 205 + average / max * 285;
-      shape(root, 'line', { x1: x, x2: x, y1: 5, y2: rows.length * 38, stroke: '#34244a', 'stroke-dasharray': '5 4', 'stroke-width': 2 });
-      shape(root, 'text', { x: 205, y: rows.length * 38 + 22, 'font-size': 13 }, 'Moyenne affichée : ' + euro(average));
-    }
-    if (!rows.length) shape(root, 'text', { x: 20, y: 60 }, 'Aucune création à afficher');
+    shape(root,'text',{x:130,y:119,'text-anchor':'middle','font-size':12,fill:'#92798d'},'MON BUDGET');shape(root,'text',{x:130,y:147,'text-anchor':'middle','font-size':23,'font-weight':700,fill:'#4d2849'},euro(total));layout.append(root,legend);parent.appendChild(layout);
+    if(Object.values(totals).some(v=>v<0))parent.appendChild(el('p','Le total inclut les remboursements ; les parts représentent les montants positifs.','chart-caption'));
   }
-  function donut(parent, totals) {
-    const root = svg(parent, 'Répartition des dépenses par catégorie'), total = Object.values(totals).reduce((a, b) => a + b, 0); let offset = 0;
-    Object.entries(totals).forEach(([name, amount], i) => {
-      const fraction = total > 0 ? Math.max(0, amount) / total : 0;
-      const arc = shape(root, 'circle', { cx: 135, cy: 130, r: 83, fill: 'none', stroke: colors[i], 'stroke-width': 30, pathLength: 100, 'stroke-dasharray': `${fraction * 100} ${100 - fraction * 100}`, 'stroke-dashoffset': -offset, transform: 'rotate(-90 135 130)' });
-      title(arc, name + ' : ' + euro(amount)); offset += fraction * 100;
-      shape(root, 'circle', { cx: 275, cy: 55 + i * 49, r: 6, fill: colors[i] });
-      shape(root, 'text', { x: 290, y: 59 + i * 49, 'font-size': 14 }, name);
-      shape(root, 'text', { x: 290, y: 78 + i * 49, 'font-size': 13 }, euro(amount) + ' · ' + (fraction * 100).toFixed(1) + ' %');
-    });
-    shape(root, 'text', { x: 135, y: 136, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700 }, euro(total));
+  function cumulative(parent,rows){
+    parent.replaceChildren();let sum=0;const points=rows.filter(r=>r.cents!==null).map(row=>({...row,sum:sum+=row.cents}));
+    if(!points.length){parent.appendChild(el('p','Les dépenses apparaîtront après synchronisation.','chart-empty'));return;}
+    const root=svg('Dépenses cumulées dans l’ordre d’enregistrement','0 0 600 240'),max=Math.max(1,...points.map(r=>r.sum)),min=Math.min(0,...points.map(r=>r.sum)),span=max-min||1;
+    const xy=points.map((p,i)=>[18+i/Math.max(1,points.length-1)*564,215-(p.sum-min)/span*195]);
+    const defs=shape(root,'defs',{}),gradient=shape(defs,'linearGradient',{id:'cumul-wash',x1:0,y1:0,x2:0,y2:1});shape(gradient,'stop',{offset:'0%','stop-color':'#c384b5','stop-opacity':.3});shape(gradient,'stop',{offset:'100%','stop-color':'#c384b5','stop-opacity':.02});
+    [20,85,150,215].forEach(y=>shape(root,'line',{x1:18,x2:582,y1:y,y2:y,stroke:'#eee5ed','stroke-dasharray':'4 5'}));
+    shape(root,'polygon',{points:[...xy,[xy[xy.length-1][0],225],[18,225]].map(p=>p.join(',')).join(' '),fill:'url(#cumul-wash)'});
+    shape(root,'polyline',{points:xy.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#a15a99','stroke-width':3,'stroke-linejoin':'round'});
+    const dots=xy.map(([cx,cy],i)=>{const dot=shape(root,'circle',{cx,cy,r:4,fill:'#8d78bb'});shape(dot,'title',{},points[i].name+' : '+euro(points[i].sum));return dot;});
+    const insight=el('p',null,'chart-insight'),slider=el('input');slider.type='range';slider.min='0';slider.max=String(points.length-1);slider.value=String(points.length-1);slider.setAttribute('aria-label','Parcourir les créations dans le cumul');
+    const update=()=>{const i=Number(slider.value),p=points[i];insight.textContent=(i+1)+' / '+points.length+' · '+p.name+' — '+euro(p.sum)+' cumulés';dots.forEach((dot,j)=>{dot.setAttribute('r',j===i?7:4);dot.setAttribute('fill',j===i?'#4d2849':'#c7aec4');});};slider.addEventListener('input',update);update();
+    const total=el('div',null,'chart-cumulative-total');total.append(el('strong',euro(sum)),el('span','au fil de tes créations'));parent.append(total,root,insight,slider,el('p','Ordre d’enregistrement · dates anciennes non inventées','chart-caption'));
   }
-  function cumulative(parent, rows) {
-    const root = svg(parent, 'Dépenses cumulées dans l’ordre du bilan, sans date inventée'); let sum = 0;
-    const points = rows.filter(r => r.cents !== null).map(r => ({ ...r, sum: sum += r.cents }));
-    const max = Math.max(1, ...points.map(r => r.sum));
-    const xy = points.map((r, i) => [45 + i / Math.max(1, points.length - 1) * 510, 220 - r.sum / max * 190]);
-    shape(root, 'polyline', { points: xy.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#6c5ce7', 'stroke-width': 3 });
-    xy.forEach(([cx, cy], i) => { const circle = shape(root, 'circle', { cx, cy, r: 5, fill: '#e84393' }); title(circle, (i + 1) + '. ' + points[i].name + ' : ' + euro(points[i].sum)); });
-    shape(root, 'text', { x: 20, y: 20, 'font-size': 14 }, euro(sum));
-    shape(root, 'text', { x: 45, y: 255, 'font-size': 14 }, 'Ordre d’enregistrement · ' + points.length + ' entrées');
-  }
-  return { bars, donut, cumulative, euro };
+  return{bars,donut,cumulative,euro};
 })();

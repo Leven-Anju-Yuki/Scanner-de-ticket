@@ -27,7 +27,10 @@ function readOutfits(sheet) {
   const matrix = sheet.getRange(1, 1, last, 7).getDisplayValues();
   return Couture.blocks(matrix).filter(block => block.end).map(block => {
     const range = sheet.getRange(block.start, 1, block.end - block.start + 1, 7);
-    block.version = historyHash(JSON.stringify([range.getValues(), range.getFormulas(), range.getNotes()]));
+    const formulas = range.getFormulas();
+    block.version = historyHash(JSON.stringify([range.getValues(), formulas, range.getNotes()]));
+    block.total = sheet.getRange(block.end, block.priceColumn).getDisplayValue();
+    block.rows.forEach(item => { item.formulaColumns = [0, 1, 2, 3, block.priceColumn - 1, block.rateColumn - 1, 6].map(col => Boolean(formulas[item.row - block.start]?.[col])); });
     return block;
   });
 }
