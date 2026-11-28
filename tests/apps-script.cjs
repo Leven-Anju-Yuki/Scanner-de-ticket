@@ -53,7 +53,7 @@ function harness(initial = [], options = {}) {
       };
       for (const method of ['setFontFamily', 'setFontSize', 'setFontColor', 'setFontWeight',
         'setBackground', 'setWrap', 'setHorizontalAlignment', 'setVerticalAlignment',
-        'setBorder', 'setNumberFormat', 'merge']) {
+        'setBorder', 'setNumberFormat', 'merge', 'setBackgrounds']) {
         result[method] = (...args) => {
           if (options.failFormatting) throw Error('Format indisponible');
           operations.push({ method, range, args });
@@ -85,7 +85,7 @@ function harness(initial = [], options = {}) {
       base64Encode: bytes => Buffer.from(bytes).toString('base64')
     }
   });
-  for (const file of ['Code.gs', 'Formatting.gs', 'BilanInfo.gs','Tracking.gs']) {
+  for (const file of ['Code.gs', 'Formatting.gs', 'BilanInfo.gs','Tracking.gs','Design.gs']) {
     vm.runInContext(fs.readFileSync('google-apps-script/' + file, 'utf8'), context);
   }
   return { context, sheet, cells, operations, properties, tracking, infoSheet, book, writes: () => writes,

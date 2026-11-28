@@ -45,6 +45,7 @@ function trackingPositionCharts(book) {
   const sheet = book.getSheetByName('Bilan couture');
   if (!sheet || typeof sheet.getCharts !== 'function') return;
   const count = sheet.getRange(8, 1, Math.max(1, sheet.getLastRow() - 7), 1).getDisplayValues().filter(row => String(row[0]).trim()).length;
+  applyBilanDesign(sheet, count);
   const first = Math.max(30, count + 12), offsets = [0, 20, 43, 73, 94];
   for (const chart of sheet.getCharts()) {
     const index = chart.getChartId() - 777300;
@@ -92,6 +93,7 @@ function trackingWriteSummary(sheet, block, fields) {
   sheet.getRange(row, 5, 1, 2).setNumberFormat('"Envoyé : "dd/MM/yy HH:mm');
   sheet.getRange(row, 7).setNumberFormat('"Modifié : "dd/MM/yy HH:mm');
   sheet.setRowHeight(row, 28);
+  applyOutfitDesign(sheet, block);
 }
 // Appelé après un envoi ou une fusion validés. Le rejeu d'un requestId sort avant cet appel.
 function trackSavedOutfit(sheet, result, data, now) {
@@ -132,7 +134,7 @@ function onEdit(e) {
     const now = new Date().toISOString();
     if (name === SHEET_NAME) {
       const blocks = trackingBlocks(sheet).filter(b => b.start <= e.range.getLastRow() && b.end + 1 >= e.range.getRow());
-      for (const block of blocks) {
+      for (const block of blocks.slice().reverse()) {
         const old = trackingFields(sheet, block), info = readBilanInfos(e.source).get(block.infoId);
         const inSummary = e.range.getRow() <= block.end + 1 && e.range.getLastRow() >= block.end + 1;
         const summary = inSummary ? sheet.getRange(block.end + 1, 1, 1, 7).getValues()[0] : null;

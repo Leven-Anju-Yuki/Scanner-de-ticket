@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '..');
 const source = path.join(root, 'google-apps-script');
 const release = path.join(source, 'release');
 fs.mkdirSync(release, { recursive: true });
-for (const name of ['Code', 'Formatting', 'History', 'Bilan', 'BilanInfo', 'Tracking']) {
+for (const name of ['Code', 'Formatting', 'History', 'Bilan', 'BilanInfo', 'Tracking', 'Design']) {
   fs.writeFileSync(path.join(release, name + '.js'), fs.readFileSync(path.join(source, name + '.gs'), 'utf8').replace(/^\uFEFF/, ''));
 }
 fs.writeFileSync(path.join(release, 'HistoryCore.js'), fs.readFileSync(path.join(root, 'assets/js/history-core.js'), 'utf8').replace(/^\uFEFF/, ''));
