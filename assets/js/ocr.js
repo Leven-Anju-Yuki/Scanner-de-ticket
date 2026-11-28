@@ -2,6 +2,11 @@ const input = document.getElementById("ticketInput");
 const debug = document.getElementById("ocrDebug");
 const preview = document.getElementById("ticketPreview");
 let previewUrl = null;
+function resetTicketPreview() {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null; preview.onload = preview.onerror = null;
+  preview.src = ''; preview.hidden = true;
+}
 
 async function prepareTicketImage(file) {
   if (previewUrl) URL.revokeObjectURL(previewUrl);

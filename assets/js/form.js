@@ -37,6 +37,30 @@ function addRow(values = []) {
   return tr;
 }
 document.querySelector(".add-row").addEventListener("click", () => addRow());
+
+function resetTicketForm() {
+  const status = document.getElementById('saveStatus');
+  if (document.getElementById('sendToSheet').disabled) {
+    status.textContent = 'Attends la fin du scan ou de l’enregistrement avant de vider le formulaire.';
+    return false;
+  }
+  tbody.replaceChildren(); addRow();
+  document.querySelector('.tenue-title').textContent = '✂️ Nom de la tenue';
+  document.getElementById('ocrReviewPanel').hidden = true;
+  document.getElementById('ocrReviewed').checked = false;
+  document.getElementById('ocrWarnings').replaceChildren();
+  document.getElementById('ocrText').textContent = '';
+  document.getElementById('ocrResult').hidden = true;
+  document.getElementById('ocrDebug').textContent = '';
+  for (const id of ['ticketInput','ticketGallery']) { const field=document.getElementById(id);if(field)field.value=''; }
+  if (typeof resetTicketPreview === 'function') resetTicketPreview();
+  if (typeof CoutureHistory !== 'undefined') CoutureHistory.resetTicket();
+  calculate();
+  const saved = typeof CoutureDraft === 'undefined' || CoutureDraft.save();
+  status.textContent = saved ? 'Formulaire vidé. Tu peux scanner un nouveau ticket ou saisir ses articles. Les données dans Sheets sont conservées.' : 'Formulaire vidé. Le brouillon local n’a pas pu être actualisé : garde cette page ouverte.';
+  return true;
+}
+document.getElementById('resetTicket')?.addEventListener('click', resetTicketForm);
 tbody.addEventListener("click", e => {
   const button = e.target.closest("button");
   const row = button?.closest("tr");

@@ -159,6 +159,7 @@ var CoutureHistory = (function () {
     byId("historyReload").hidden = true;
     byId("historyStatus").textContent = "Déconnecté. Tes tableaux ont été masqués.";
   }
+  function resetTicket() { selected = null; choices.clear(); lastSaved = ''; refresh(); }
   byId("historyConnect").addEventListener("click", () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); });
   byId("historyReload").addEventListener("click", connect);
   byId("historyDisconnect").addEventListener("click", disconnect);
@@ -167,5 +168,5 @@ var CoutureHistory = (function () {
   document.querySelector("#ticketTable tbody").addEventListener("click", refresh);
   document.querySelector(".add-row").addEventListener("click", refresh);
   try { localStorage.removeItem("couture:history-code"); } catch (_) {}
-  return { prepare, refresh, afterSave, initGoogle, readBilan: () => api({ action: "bilan" }), readOutfits: () => api({ action: 'history' }), editOutfit: payload => api({ ...payload, action: 'editOutfit' }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
+  return { prepare, refresh, afterSave, initGoogle, resetTicket, readBilan: () => api({ action: "bilan" }), readOutfits: () => api({ action: 'history' }), editOutfit: payload => api({ ...payload, action: 'editOutfit' }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
 })();

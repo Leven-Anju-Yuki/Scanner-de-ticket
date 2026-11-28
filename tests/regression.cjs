@@ -9,7 +9,7 @@ let rows = [];
 const tbody = {querySelectorAll: () => rows, addEventListener() {}};
 const total = {};
 const context = {document: {
-  getElementById: id => id === "ticketTable" ? {querySelector: () => tbody} : total,
+  getElementById: id => id === "ticketTable" ? {querySelector: () => tbody} : id === 'resetTicket' ? {addEventListener(){}} : total,
   querySelector: () => ({addEventListener() {}})
 }};
 vm.createContext(context);

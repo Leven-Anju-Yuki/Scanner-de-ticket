@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{app}=require('./receipt-flow.cjs');
+const h=app([]),text=fs.readFileSync('tests/fixtures/ticket-six-articles.txt','utf8');
+const storage=new Map();h.ctx.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};h.ctx.document.addEventListener=()=>{};h.ctx.window={addEventListener(){}};h.ctx.MutationObserver=class{observe(){}};
+vm.runInContext(fs.readFileSync('assets/js/draft.js','utf8'),h.ctx);
+assert.equal(h.ctx.importReceipt(text,90,'file:ticket'),6);h.title.textContent='Ancienne tenue';h.ids.ticketPreview.hidden=false;
+h.ids.sendToSheet.disabled=true;assert.equal(h.ctx.resetTicketForm(),false);assert.equal(h.tbody.children.length,6);
+h.ids.sendToSheet.disabled=false;assert.equal(h.ctx.resetTicketForm(),true);assert.equal(h.tbody.children.length,1);assert.ok(h.tbody.children[0].children.slice(0,6).every(c=>c.textContent===''));assert.equal(h.ids.totalPrice.textContent,'0.00 €');assert.equal(h.ids.ocrReviewPanel.hidden,true);assert.equal(h.ids.ocrResult.hidden,true);assert.equal(h.ids.ticketPreview.hidden,true);assert.equal(h.ids.historyExisting.hidden,true);assert.equal(h.ids.incomingTitle.textContent,'Mon ticket');
+const saved=JSON.parse(storage.get('couture:draft:v1'));assert.equal(saved.rows.length,1);assert.ok(saved.rows[0].values.every(v=>v===''));assert.equal(saved.review,false);assert.equal(saved.rows[0].receiptKey,'');
+assert.equal(h.ctx.importReceipt(text,90,'file:ticket'),6,'Le même ticket peut être scanné à nouveau après reset');assert.equal(h.tbody.children.length,6);assert.equal(h.ids.totalPrice.textContent,'90.38 €');assert.equal(h.requests.length,0);
+console.log('OK : reset complet et persistant, blocage pendant scan/envoi, nouvel import sans anciennes lignes et aucune écriture Sheets.');
