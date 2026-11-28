@@ -114,7 +114,8 @@ function importReceipt(text, confidence, fileKey = "") {
     document.getElementById("ocrReviewed").checked = false;
     document.getElementById("saveStatus").textContent = "Scan ajouté : corrige les cellules si nécessaire avant d’enregistrer.";
     if (typeof CoutureHistory !== "undefined") CoutureHistory.refresh();
-    document.getElementById('ticketTable')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    const firstNewRow = Array.from(tbody.querySelectorAll('tr')).find(row => row.dataset.receiptKey === key);
+    (firstNewRow || document.getElementById('ticketTable'))?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   }
   debug.textContent = added
     ? added + " article(s) proposé(s). Vérifie les noms, mesures et prix avant l’envoi."
