@@ -191,12 +191,15 @@ function parseStructuredReceipt(lines, confidence) {
     const header = parts[0];
     const source = parts.join("\n");
     const ref = header.match(/^(\d{5,8})\s*\/\s*/);
-    const name = header.replace(/^\d{5,8}\s*\/\s*/, "").replace(/\s+(?:L\d{2,3}|L[I1]\d{2}|\d+MM|\d+PES|\d+GR\/M2|HORS\b).*$/i, "").trim();
+    let name = header.replace(/^\d{5,8}\s*\/\s*/, "").replace(/\s+(?:L\d{2,3}|L[I1]\d{2}|\d+MM|\d+PES|\d+GR\/M2|HORS\b).*$/i, "").trim();
     const width = header.match(/\bL(\d{2,3})\b/i);
-    const millimetres = header.match(/\b(\d+(?:[,.]\d+)?)\s*MM\b/i);
+    const ribbon = /ruban|dentelle|guipure|d[eé]passant|satin\s+double\s+face|[eé]lastique/i.test(header);
+    const millimetres = header.match(ribbon ? /\b(\d+(?:[,.]\d+)?)\s*(MM|HH|KK)\b/i : /\b(\d+(?:[,.]\d+)?)\s*(MM)\b/i);
+    if(millimetres)name=name.replace(/\b\d+(?:[,.]\d+)?\s*(?:MM|HH|KK)\b/i,'').trim();
     const rest = parts.slice(1).join(" ");
     const multiplication = rest.match(/(\d+(?:[.,]\d+)?)\s*(cm|mm|m|n)?\s*x\s*=?\s*/i);
     const warnings = [];
+    if(millimetres&&millimetres[2].toUpperCase()!=='MM')warnings.push('Largeur : '+millimetres[0]+' semble être '+millimetres[1]+' mm, soit '+(Number(millimetres[1].replace(',','.'))/10)+' cm. Vérifie sur le ticket.');
     let taille = "", tarif = "", paid = "";
     if (multiplication) {
       const amount = Number(multiplication[1].replace(",", "."));
@@ -228,7 +231,7 @@ function parseStructuredReceipt(lines, confidence) {
   const payment = footer.join("\n").match(/carte\s+bancaire[\s\S]*?(\d+[,.]\d{2})/i);
   const warnings = ["Vérifie les six champs de chaque article avant d’envoyer."];
   if (!complete) warnings.push("Certains prix sont illisibles : le total est incomplet.");
-  if (payment && total !== null && Math.abs(total - Number(payment[1].replace(",", "."))) > 0.02) warnings.push("Le total des articles diffère du paiement indiqué sur le ticket.");
+  if (payment && total !== null && Math.abs(total - Number(payment[1].replace(",", "."))) > 0.02) warnings.push('Attention : somme des articles lue '+total.toFixed(2).replace('.',',')+' €, paiement du ticket '+payment[1]+' €. Corrige les montants d’après le ticket avant l’envoi ; aucun prix ne sera ajusté automatiquement.');
   return { articles, warnings, text: lines.join("\n"), ignoredLines: footer, total };
 }
 

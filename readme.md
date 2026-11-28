@@ -110,6 +110,10 @@ Les espaces oubliés ou ajoutés au milieu d’un mot et certaines lettres mal l
 
 Le dictionnaire contient du vocabulaire couture, notamment des libellés consultés dans les rubriques [Burlington](https://www.tissusdesursules.fr/662-burlington) et [Polaire](https://www.tissusdesursules.fr/712-polaire) de Tissus des Ursules. Ce n’est pas une recherche en direct dans tout le catalogue ni une identification garantie par référence. Aucun prix du site n’est importé. Le texte du ticket reste disponible pour vérification et l’envoi vers Sheets reste explicite.
 
+Pour les rubans, dentelles, guipures et dépassants, une largeur du libellé comme 10MM ou 38MM est convertie en 1 ou 3,8 cm. Les lectures HH et KK à cet emplacement sont acceptées uniquement dans ce contexte et signalées comme incertaines. La longueur coupée reste celle de la ligne de vente : 4,00m devient 400 cm, indépendamment d’une largeur de 38 mm. Le prix réellement payé n’est jamais ajusté pour faire correspondre une somme au total du ticket ; un écart est signalé avec les deux montants.
+
+Après un import, le serveur force l’écriture et relit les données avant de confirmer leur présence. Un reçu « stored » distingue les articles enregistrés d’une finition (style ou suivi) non confirmée. Une nouvelle tentative avec le même identifiant retourne cette confirmation partielle sans dupliquer les articles. Une panne avant confirmation de l’écriture reste une erreur à vérifier. La présentation du bilan n’est plus réappliquée entièrement à chaque ticket.
+
 Choisir une photo JPG/PNG du ticket, nette, droite et éclairée, de 20 Mo maximum.
 Le moteur Tesseract français lit la photo dans le navigateur. Son moteur et son modèle
 sont téléchargés ; la photo n'est pas envoyée à Google, Gemini ou un serveur OCR.

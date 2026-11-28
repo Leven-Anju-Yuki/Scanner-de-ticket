@@ -154,9 +154,10 @@ function runTests() {
   assert.ok(noTemplate.post(sample).includes('modèle introuvable'));
   assert.equal(noTemplate.writes(), 0);
   const formatFailure = harness([], { failFormatting: true });
-  assert.ok(formatFailure.post(sample).startsWith('error:'));
-  assert.ok(formatFailure.post(sample).includes('précédent commencé'));
+  assert.equal(JSON.parse(formatFailure.post(sample)).ok,true);
+  assert.ok(JSON.parse(formatFailure.post(sample)).warning.includes('enregistrés'));
   assert.equal(formatFailure.writes(), 1);
+  const trackingFailure=harness();trackingFailure.context.trackSavedOutfit=()=>{throw Error('Service Sheets indisponible après écriture');};assert.equal(JSON.parse(trackingFailure.post(sample)).ok,true);assert.equal(JSON.parse(trackingFailure.post(sample)).ok,true);assert.equal(trackingFailure.writes(),1,'Une panne après relecture confirmée ne provoque pas un nouvel import');
   console.log('OK : styles copiés du modèle, ordre E/F détecté, notes conservées, totaux, doublons et pannes.');
 }
 if (require.main === module) runTests();

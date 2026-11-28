@@ -40,7 +40,7 @@ function historyResponse(data) {
   return ContentService.createTextOutput(JSON.stringify({ ok: true, outfits: readOutfits(sheet) }))
     .setMimeType(ContentService.MimeType.JSON);
 }
-function mergeOutfit(sheet, data) {
+function mergeOutfit(sheet, data, confirmStored) {
   authorizeHistory(data);
   const block = readOutfits(sheet).find(item => item.id === String(data.targetId));
   if (!block || block.version !== data.targetVersion) throw new Error("Le tableau a changé : recharge l’historique avant de fusionner.");
@@ -101,5 +101,10 @@ function mergeOutfit(sheet, data) {
   const newFooter = sheet.getRange(totalRow, block.priceColumn);
   if (formula) newFooter.setFormula("=SUM(" + column + (block.start + 1) + ":" + column + (totalRow - 1) + ")");
   else newFooter.setValue((Math.round(Number(oldTotal || 0) * 100) + delta) / 100);
-  return { start: block.start, count: totalRow - block.start + 1 };
+  const saved={ start: block.start, count: totalRow - block.start + 1 };
+  SpreadsheetApp.flush();
+  const readTotal=decimalValue(newFooter.getDisplayValue(),'Total enregistré');
+  if(Math.abs(Number(readTotal)-(Math.round(Number(oldTotal||0)*100)+delta)/100)>0.001)throw new Error('Total enregistré non confirmé : vérifie la feuille avant tout nouvel envoi.');
+  if(confirmStored)confirmStored(saved);
+  return saved;
 }

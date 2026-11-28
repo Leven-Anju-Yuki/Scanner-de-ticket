@@ -61,6 +61,8 @@ async function main() {
   await context.sendToSheets();
   assert.equal(success, previous);
   assert.ok(elements.saveStatus.textContent.includes('Total invalide'));
+  context.fetch=async(_,options)=>({ok:true,text:async()=>options.method==='GET'?server.context.doGet().text:JSON.stringify({ok:true,warning:'Articles enregistrés ; finition non confirmée. Ne renvoie pas le ticket.'})});
+  await context.sendToSheets();assert.match(elements.saveStatus.textContent,/Articles enregistrés/);assert.doesNotMatch(elements.saveStatus.textContent,/Enregistrement non confirmé/);assert.equal(elements.openSheet.hidden,false);
   console.log('OK : site → POST réel en mémoire → serveur, confirmation, nouvel envoi et échec réseau.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

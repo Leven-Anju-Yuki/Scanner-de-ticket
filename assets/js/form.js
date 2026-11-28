@@ -164,15 +164,16 @@ async function sendToSheets() {
       body: JSON.stringify({ ...payload, requestId })
     });
     const result = (await response.text()).trim();
-    if (!response.ok || result !== "ok") {
+    let confirmation=null;try{if(result.startsWith('{'))confirmation=JSON.parse(result);}catch(_){}
+    if (!response.ok || (result !== "ok" && confirmation?.ok!==true)) {
       throw new Error(result.startsWith("error:") ? result.slice(6) : "Réponse serveur inattendue");
     }
-    status.textContent = "Tableau enregistré dans Sheets. Tu peux encore le consulter sur le site.";
+    status.textContent = confirmation?.warning || "Tableau enregistré dans Sheets. Tu peux encore le consulter sur le site.";
     sheetLink.hidden = false;
     if (typeof CoutureDashboard !== "undefined") CoutureDashboard.afterSave();
     if (typeof AtelierLibrary !== 'undefined') AtelierLibrary.afterSave();
     if (typeof CoutureHistory !== "undefined") CoutureHistory.afterSave(rows);
-    alert("Envoyé avec succès ✅");
+    alert(confirmation?.warning || "Envoyé avec succès ✅");
   } catch (error) {
     status.textContent = "Enregistrement non confirmé : " + error.message + ". Vérifie la feuille avant de réessayer.";
     alert("Envoi non confirmé. Vérifie la feuille avant de réessayer pour éviter un doublon.");

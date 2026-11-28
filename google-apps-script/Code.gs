@@ -77,7 +77,7 @@ function buildBlock(data, priceColumn = 5) {
   ];
 }
 
-function appendOutfit(sheet, data) {
+function appendOutfit(sheet, data, confirmStored) {
   const template = readFormatTemplate(sheet);
   const block = buildBlock(data, template.priceColumn);
   const start = sheet.getLastRow() ? sheet.getLastRow() + 3 : 1;
@@ -85,12 +85,16 @@ function appendOutfit(sheet, data) {
   if (end > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), end - sheet.getMaxRows());
   if (sheet.getMaxColumns() < 7) sheet.insertColumnsAfter(sheet.getMaxColumns(), 7 - sheet.getMaxColumns());
   sheet.getRange(start, 1, block.length, 7).setValues(block);
+  SpreadsheetApp.flush();
+  const actual=sheet.getRange(start,1,block.length,7).getValues();
+  if(actual.some((row,i)=>row.some((value,j)=>String(value)!==String(block[i][j])&&String(value)!==String(block[i][j]).replace(/^'/,''))))throw new Error('Vérification des articles écrits impossible : vérifie la feuille.');
+  if(confirmStored)confirmStored({start,count:block.length});
   formatBlock(sheet, start, block.length, template);
   return { start: start, count: block.length };
 }
 
 function doPost(e) {
-  let lock;
+  let lock, confirmedBlock=null;
   try {
     if (!e || !e.postData || !e.postData.contents) throw new Error("Utilise le bouton Enregistrer du site");
     const data = JSON.parse(e.postData.contents);
@@ -112,6 +116,7 @@ function doPost(e) {
       const receipt = JSON.parse(saved);
       if (receipt.hash !== hash) throw new Error("Identifiant d'envoi déjà utilisé pour un autre tableau");
       if (receipt.status === "ok") return ContentService.createTextOutput("ok").setMimeType(ContentService.MimeType.TEXT);
+      if (receipt.status === 'stored') return storedOutfitOutput();
       throw new Error("Envoi précédent commencé mais non confirmé : vérifier la feuille avant toute nouvelle tentative");
     }
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
@@ -122,15 +127,18 @@ function doPost(e) {
     }
     // Une panne après cette réservation bloque la répétition au lieu de dupliquer des lignes.
     if (key) properties.setProperty(key, JSON.stringify({ hash: hash, status: "pending" }));
-    const savedBlock = data.action === "merge" ? mergeOutfit(sheet, data) : appendOutfit(sheet, data);
+    const confirmStored=block=>{if(key)properties.setProperty(key,JSON.stringify({hash,status:'stored',block}));confirmedBlock=block;};
+    const savedBlock = data.action === "merge" ? mergeOutfit(sheet, data, confirmStored) : appendOutfit(sheet, data, confirmStored);
     trackSavedOutfit(sheet, savedBlock, data);
     SpreadsheetApp.flush();
     if (key) properties.setProperty(key, JSON.stringify({ hash: hash, status: "ok" }));
     return ContentService.createTextOutput("ok").setMimeType(ContentService.MimeType.TEXT);
   } catch (error) {
     console.error(error);
+    if(confirmedBlock)return storedOutfitOutput();
     return ContentService.createTextOutput("error:" + error.message).setMimeType(ContentService.MimeType.TEXT);
   } finally {
     if (lock && lock.hasLock()) lock.releaseLock();
   }
 }
+function storedOutfitOutput(){return ContentService.createTextOutput(JSON.stringify({ok:true,warning:'Les articles et leur total sont enregistrés dans Sheets. La finition du tableau ou des dates n’a pas été confirmée. Ne renvoie pas le ticket : consulte la fiche enregistrée.'})).setMimeType(ContentService.MimeType.JSON);}

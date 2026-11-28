@@ -51,7 +51,7 @@ function trackingPositionCharts(book) {
   const sheet = book.getSheetByName('Bilan couture');
   if (!sheet || typeof sheet.getCharts !== 'function') return;
   const count = sheet.getRange(8, 1, Math.max(1, sheet.getLastRow() - 7), 1).getDisplayValues().filter(row => String(row[0]).trim()).length;
-  applyBilanDesign(sheet, count);
+  // Le bilan conserve sa mise en forme : ne pas le reformater entièrement à chaque ticket.
   const first = Math.max(30, count + 12), offsets = [0, 20, 43, 73, 94];
   for (const chart of sheet.getCharts()) {
     const index = chart.getChartId() - 777300;
