@@ -2,6 +2,14 @@
 
 ## Dernières modifications
 
+### Photos des créations
+
+Chaque accordéon propose une photo de couverture : choisir une photo sur le téléphone, la prévisualiser puis « Enregistrer la photo ». Le remplacement et le retrait sont explicites ; les articles et montants restent indépendants. L’enregistrement ou le retrait met à jour la date de modification, sans changer la date de création.
+
+L’image est réduite sur l’appareil en JPEG (au maximum 1 200 pixels et environ 165 Ko), puis stockée en plusieurs cellules de moins de 40 000 caractères dans l’onglet masqué « Photos des créations » du classeur privé. Le fichier original et ses métadonnées ne sont pas envoyés. Aucun compte externe ni droit Google Drive supplémentaire n’est demandé. Les photos sont lues uniquement après vérification de l’identité Google, lors de l’ouverture de l’accordéon. Le jeton et les photos consultées ne sont pas enregistrés dans le cache public ou le stockage local.
+
+Une sélection de photo non enregistrée reste en mémoire : l’application bloque son rechargement automatique et avertit avant la fermeture de la page. Il faut enregistrer ou annuler la sélection avant une mise à jour. Une déconnexion efface les photos en mémoire. Une version distincte par photo protège des remplacements concurrents sur plusieurs appareils. Rejouer le même enregistrement après une réponse perdue ne crée pas une seconde photo.
+
 La catégorie « Rangement et organisation » accueille les pochettes de rangement, boîtes et organiseurs. Elle est proposée par défaut pour les nouveaux noms correspondants. Une catégorie déjà enregistrée n’est pas écrasée automatiquement : elle reste modifiable dans l’accordéon ou dans le détail du bilan, puis enregistrable dans Sheets. La catégorie possède sa propre couleur et son détail dans le graphique, sans modifier les montants.
 
 Les quatre dernières descriptions de modifications avaient été rédigées en anglais. Voici leur résumé en français :

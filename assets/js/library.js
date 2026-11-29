@@ -87,7 +87,9 @@ var AtelierLibrary = (function () {
     reset.addEventListener('click',()=>{delete drafts[outfit.infoId];saveDrafts();render();status('Brouillon annulé. Le tableau enregistré est conservé.');});
     const save = node('button', draft?.confirmed?'Actualisation nécessaire':disabled ? 'Enregistrement…' : 'Enregistrer les modifications','primary-button');save.type='button';save.id='outfitSave-'+outfit.infoId;save.disabled=disabled||!draft||!CoutureHistory.isConnected();save.addEventListener('click',()=>saveOutfit(outfit));
     actions.append(add,reset,save);foot.appendChild(actions);
-    host.append(metadata,stamps,scroll,foot);
+    host.append(metadata,stamps);
+    if(typeof AtelierPhotos!=='undefined')AtelierPhotos.mount(host,outfit);
+    host.append(scroll,foot);
     if (!CoutureHistory.isConnected()) host.appendChild(node('p','Copie hors connexion. Connecte-toi pour enregistrer tes modifications.','library-hint'));
   }
   function render() {
@@ -142,7 +144,7 @@ var AtelierLibrary = (function () {
   }
   function connected(seed){$('atelierConnect').hidden=true;$('atelierDisconnect').hidden=false;$('libraryConnect').hidden=true;if(active)refresh(seed);}
   function ready(){$('atelierConnect').disabled=false;$('libraryConnect').disabled=false;$('bilanConnect').disabled=false;}
-  function disconnected(){session++;snapshot=null;drafts={};openIds.clear();try{localStorage.removeItem(cacheKey);localStorage.removeItem(draftKey);}catch(_){}$('atelierConnect').hidden=false;$('atelierDisconnect').hidden=true;$('libraryConnect').hidden=false;render();status('Déconnecté. Les copies privées ont été effacées de cet appareil.');}
+  function disconnected(){session++;snapshot=null;drafts={};openIds.clear();if(typeof AtelierPhotos!=='undefined')AtelierPhotos.clear();try{localStorage.removeItem(cacheKey);localStorage.removeItem(draftKey);}catch(_){}$('atelierConnect').hidden=false;$('atelierDisconnect').hidden=true;$('libraryConnect').hidden=false;render();status('Déconnecté. Les copies privées ont été effacées de cet appareil.');}
   function open(show){active=show;if(show){render();refresh();}}
   function focus(id){openIds.add(id);$('librarySearch').value='';$('libraryCategory').value='';if(typeof AtelierRouter!=='undefined')AtelierRouter.go('tenues');else open(true);render();$('outfit-'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'});}
   for(const id of ['atelierConnect','libraryConnect'])$(id).addEventListener('click',()=>CoutureHistory.signIn());

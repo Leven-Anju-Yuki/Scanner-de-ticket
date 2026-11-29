@@ -16,7 +16,7 @@ window.addEventListener("offline", networkStatus);
 networkStatus();
 if ("serviceWorker" in navigator) {
  let controller = navigator.serviceWorker.controller, pendingRefresh = false, reloading = false, lastCheck = 0;
- const busy = () => document.getElementById("sendToSheet").disabled || (typeof AtelierLibrary !== 'undefined' && AtelierLibrary.isSaving());
+ const busy = () => document.getElementById("sendToSheet").disabled || (typeof AtelierLibrary !== 'undefined' && AtelierLibrary.isSaving()) || (typeof AtelierPhotos !== 'undefined' && AtelierPhotos.isBusy());
  function safeRefresh(force = false) {
    if (!pendingRefresh || reloading) return;
    const editing = document.activeElement?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");

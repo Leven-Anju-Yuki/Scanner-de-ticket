@@ -168,5 +168,5 @@ var CoutureHistory = (function () {
   document.querySelector("#ticketTable tbody").addEventListener("click", refresh);
   document.querySelector(".add-row").addEventListener("click", refresh);
   try { localStorage.removeItem("couture:history-code"); } catch (_) {}
-  return { prepare, refresh, afterSave, initGoogle, resetTicket, readBilan: () => api({ action: "bilan" }), readOutfits: () => api({ action: 'history' }), editOutfit: payload => api({ ...payload, action: 'editOutfit' }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
+  return { prepare, refresh, afterSave, initGoogle, resetTicket, readPhoto: payload => api({ ...payload, action: "creationPhotoRead" }), savePhoto: payload => api({ ...payload, action: "creationPhotoWrite" }), readBilan: () => api({ action: "bilan" }), readOutfits: () => api({ action: 'history' }), editOutfit: payload => api({ ...payload, action: 'editOutfit' }), updateBilan: payload => api({ ...payload, action: "bilanUpdate" }), isConnected: () => Boolean(token()), signIn: () => { if (tokenClient) tokenClient.requestAccessToken({ prompt: "select_account" }); } };
 })();
