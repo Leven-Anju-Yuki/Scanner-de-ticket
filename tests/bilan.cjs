@@ -1,5 +1,9 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
 const core = require('../assets/js/bilan-core.js'), exporter = require('../assets/js/bilan-export.js');
+assert.ok(core.categories.includes('Rangement et organisation'));
+for(const name of ['Pochette de rangement','Pochettes de rangement','Boîte à bobines','Organiseur couture'])assert.equal(core.category(name),'Rangement et organisation');
+assert.equal(core.category('Crochet'),'Accessoires et crochet');assert.equal(core.category('Robe'),'Vêtements');assert.equal(core.category('Matériel'),'Matériel');
+const storage=core.prepare([{id:'rangement',name:'Pochette de rangement',amount:'20,89'}]);assert.equal(storage[0].category,'Rangement et organisation');assert.equal(core.stats(storage).totals['Rangement et organisation'],2089);assert.equal(core.stats(storage).total,2089);assert.equal(core.stats(storage).totals['Accessoires et crochet'],0);
 const source = [
   { id:'1',name:'Robe',amount:'60,36 €' }, { id:'2',name:'Matériel autre',amount:188.20 },
   { id:'3',name:'Crochet',amount:'13.50' }, { id:'4',name:'Projet mystérieux',amount:'' },

@@ -2,6 +2,8 @@
 
 ## Dernières modifications
 
+La catégorie « Rangement et organisation » accueille les pochettes de rangement, boîtes et organiseurs. Elle est proposée par défaut pour les nouveaux noms correspondants. Une catégorie déjà enregistrée n’est pas écrasée automatiquement : elle reste modifiable dans l’accordéon ou dans le détail du bilan, puis enregistrable dans Sheets. La catégorie possède sa propre couleur et son détail dans le graphique, sans modifier les montants.
+
 Les quatre dernières descriptions de modifications avaient été rédigées en anglais. Voici leur résumé en français :
 
 - `62e77d4` : ajout du bouton pour vider complètement le formulaire et remplacer son brouillon par un formulaire vide.

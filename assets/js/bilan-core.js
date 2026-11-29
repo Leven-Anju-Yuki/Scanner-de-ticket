@@ -1,6 +1,6 @@
 // Calculs purs du bilan, partagés avec Apps Script et testables sans réseau.
 var CoutureBilan = (function () {
-  const categories = ['Vêtements', 'Matériel', 'Accessoires et crochet', 'À classer'];
+  const categories = ['Vêtements', 'Matériel', 'Accessoires et crochet', 'Rangement et organisation', 'À classer'];
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   function money(value) {
     if (value === null || value === undefined || String(value).trim() === '') return null;
@@ -9,8 +9,9 @@ var CoutureBilan = (function () {
   }
   function category(name) {
     const text = normalize(name);
+    if (/\b(pochettes?|rangement|organiseur|organisation|boites?)\b/.test(text)) return 'Rangement et organisation';
     if (/^materiel(?: autre)?$/.test(text)) return 'Matériel';
-    if (/\b(crochet|pochette|accessoire)\b/.test(text)) return 'Accessoires et crochet';
+    if (/\b(crochet|accessoires?)\b/.test(text)) return 'Accessoires et crochet';
     if (/\b(robe|jupe|manteau|kimono|pantalon|short|bolero|hanbok)\b/.test(text)) return 'Vêtements';
     return 'À classer';
   }

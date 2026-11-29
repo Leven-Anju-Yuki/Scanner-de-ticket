@@ -1,6 +1,6 @@
 // Les textes restent en HTML pour conserver leur lisibilité sur téléphone.
 var BilanCharts = (function () {
-  const colors=['#bd69a9','#8d78bb','#d8a078','#c1b4c6'],ns='http://www.w3.org/2000/svg';
+  const colors=['#bd69a9','#8d78bb','#d8a078','#82a99d','#c1b4c6'],ns='http://www.w3.org/2000/svg';
   const euro=cents=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(cents/100);
   const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!=null)node.textContent=value;if(cls)node.className=cls;return node;};
   function shape(root,tag,attrs,value){const node=document.createElementNS(ns,tag);for(const[key,v]of Object.entries(attrs))node.setAttribute(key,v);if(value!==undefined)node.textContent=value;root.appendChild(node);return node;}
@@ -10,7 +10,7 @@ var BilanCharts = (function () {
     rows.forEach((row,index)=>{
       const item=el(options.onSelect?'button':'div',null,'chart-bar-item');if(options.onSelect){item.type='button';item.addEventListener('click',()=>options.onSelect(row));item.title='Ouvrir cette tenue';}
       const label=el('span',null,'chart-bar-label');label.append(el('span',row.name),el('strong',row.cents===null?'À vérifier':euro(row.cents)));
-      const track=el('span',null,'chart-bar-track'),fill=el('span',null,'chart-bar-fill');fill.style.width=Math.max(0,(row.cents||0)/max*100)+'%';fill.style.backgroundColor=colors[index%4];track.appendChild(fill);
+      const track=el('span',null,'chart-bar-track'),fill=el('span',null,'chart-bar-fill');fill.style.width=Math.max(0,(row.cents||0)/max*100)+'%';fill.style.backgroundColor=colors[index%colors.length];track.appendChild(fill);
       if(average!==null&&average!==undefined){const marker=el('span',null,'chart-average-marker');marker.style.left=average/max*100+'%';track.appendChild(marker);}
       item.append(label,track);list.appendChild(item);
     });parent.appendChild(list);
@@ -24,11 +24,11 @@ var BilanCharts = (function () {
     shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:'#f1e9ef','stroke-width':24});
     Object.entries(totals).forEach(([name,value],i)=>{
       const percent=positive>0?Math.max(0,value)/positive*100:0;
-      if(percent){const size=Math.max(0,percent-.8),circle=shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:colors[i%4],'stroke-width':24,pathLength:100,'stroke-dasharray':size+' '+(100-size),'stroke-dashoffset':-offset,transform:'rotate(-90 130 130)'});shape(circle,'title',{},name+' : '+euro(value));offset+=percent;
+      if(percent){const size=Math.max(0,percent-.8),circle=shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:colors[i%colors.length],'stroke-width':24,pathLength:100,'stroke-dasharray':size+' '+(100-size),'stroke-dashoffset':-offset,transform:'rotate(-90 130 130)'});shape(circle,'title',{},name+' : '+euro(value));offset+=percent;
         if(options.onSelect){circle.setAttribute('role','button');circle.setAttribute('tabindex','0');circle.setAttribute('aria-label','Voir '+name+' : '+euro(value));circle.setAttribute('aria-pressed',String(options.selected===name));circle.style.cursor='pointer';circle.style.pointerEvents='visiblePainted';const choose=()=>options.onSelect(options.selected===name?'':name);circle.addEventListener('click',choose);circle.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}});}
       }
       const item=el(options.onSelect?'button':'div',null,'chart-legend-item');if(options.onSelect){item.type='button';item.addEventListener('click',()=>options.onSelect(options.selected===name?'':name));item.setAttribute('aria-pressed',String(options.selected===name));}
-      const dot=el('span',null,'legend-dot');dot.style.backgroundColor=colors[i%4];const label=el('span',null,'legend-label');label.append(el('span',name),el('small',percent.toFixed(1)+' % du budget'));item.append(dot,label,el('strong',euro(value)));legend.appendChild(item);
+      const dot=el('span',null,'legend-dot');dot.style.backgroundColor=colors[i%colors.length];const label=el('span',null,'legend-label');label.append(el('span',name),el('small',percent.toFixed(1)+' % du budget'));item.append(dot,label,el('strong',euro(value)));legend.appendChild(item);
     });
     shape(root,'text',{x:130,y:119,'text-anchor':'middle','font-size':12,fill:'#92798d'},'MON BUDGET');shape(root,'text',{x:130,y:147,'text-anchor':'middle','font-size':23,'font-weight':700,fill:'#4d2849'},euro(total));layout.append(root,legend);parent.appendChild(layout);
     if(Object.values(totals).some(v=>v<0))parent.appendChild(el('p','Le total inclut les remboursements ; les parts représentent les montants positifs.','chart-caption'));
