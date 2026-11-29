@@ -20,10 +20,13 @@ var BilanCharts = (function () {
   function donut(parent,totals,options={}){
     parent.replaceChildren();const layout=el('div',null,'chart-donut-layout'),root=svg('Répartition des dépenses en euros','0 0 260 260'),legend=el('div',null,'chart-legend');
     const total=Object.values(totals).reduce((a,b)=>a+b,0),positive=Object.values(totals).reduce((a,b)=>a+Math.max(0,b),0);let offset=0;
+    if(options.onSelect)root.setAttribute('role','group');
     shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:'#f1e9ef','stroke-width':24});
     Object.entries(totals).forEach(([name,value],i)=>{
       const percent=positive>0?Math.max(0,value)/positive*100:0;
-      if(percent){const size=Math.max(0,percent-.8),circle=shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:colors[i%4],'stroke-width':24,pathLength:100,'stroke-dasharray':size+' '+(100-size),'stroke-dashoffset':-offset,transform:'rotate(-90 130 130)'});shape(circle,'title',{},name+' : '+euro(value));offset+=percent;}
+      if(percent){const size=Math.max(0,percent-.8),circle=shape(root,'circle',{cx:130,cy:130,r:93,fill:'none',stroke:colors[i%4],'stroke-width':24,pathLength:100,'stroke-dasharray':size+' '+(100-size),'stroke-dashoffset':-offset,transform:'rotate(-90 130 130)'});shape(circle,'title',{},name+' : '+euro(value));offset+=percent;
+        if(options.onSelect){circle.setAttribute('role','button');circle.setAttribute('tabindex','0');circle.setAttribute('aria-label','Voir '+name+' : '+euro(value));circle.setAttribute('aria-pressed',String(options.selected===name));circle.style.cursor='pointer';circle.style.pointerEvents='visiblePainted';const choose=()=>options.onSelect(options.selected===name?'':name);circle.addEventListener('click',choose);circle.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}});}
+      }
       const item=el(options.onSelect?'button':'div',null,'chart-legend-item');if(options.onSelect){item.type='button';item.addEventListener('click',()=>options.onSelect(options.selected===name?'':name));item.setAttribute('aria-pressed',String(options.selected===name));}
       const dot=el('span',null,'legend-dot');dot.style.backgroundColor=colors[i%4];const label=el('span',null,'legend-label');label.append(el('span',name),el('small',percent.toFixed(1)+' % du budget'));item.append(dot,label,el('strong',euro(value)));legend.appendChild(item);
     });

@@ -58,7 +58,18 @@ var CoutureDashboard = (function () {
     $('bilanWarnings').replaceChildren(...warnings.map(value => text('li', value)));
     $('bilanSync').textContent = snapshot ? 'Dernière lecture confirmée : ' + new Date(snapshot.syncedAt).toLocaleString('fr-FR') : 'Aucune donnée synchronisée';
     const selectCreation = row => { if(typeof AtelierLibrary!=='undefined')AtelierLibrary.focus(row.id); };
-    BilanCharts.donut($('bilanDonut'), stats.totals, { selected:$('bilanCategory').value, onSelect:category=>{$('bilanCategory').value=category;render();} });
+    const pickCategory=category=>{$('bilanCategory').value=category;render();if(category)$('bilanCategoryDetail').scrollIntoView?.({block:'nearest',behavior:'smooth'});};
+    BilanCharts.donut($('bilanDonut'), stats.totals, { selected:$('bilanCategory').value, onSelect:pickCategory });
+    const detail=$('bilanCategoryDetail'),category=$('bilanCategory').value;
+    detail.replaceChildren();detail.hidden=!category;
+    if(category){
+      const items=rows.filter(row=>row.category===category),total=items.reduce((sum,row)=>sum+(row.cents||0),0);
+      detail.append(text('h4',category+' · '+euro(total)),text('p',items.length+' fiche(s) dans cette catégorie. Ouvre une fiche pour consulter ou modifier son tableau.'));
+      const list=document.createElement('ul');list.className='category-creations';
+      items.forEach(row=>{const item=document.createElement('li'),button=text('button','');button.type='button';button.append(text('span',row.name),text('strong',euro(row.cents)),text('small','Ouvrir le tableau →'));button.addEventListener('click',()=>selectCreation(row));item.appendChild(button);list.appendChild(item);});detail.appendChild(list);
+      if(!items.length)detail.appendChild(text('p','Aucune fiche dans cette catégorie.'));
+      const close=text('button','Fermer le détail · toutes les catégories','text-button');close.type='button';close.addEventListener('click',()=>pickCategory(''));detail.appendChild(close);
+    }
     BilanCharts.bars($('bilanTop'), rows.filter(r => r.category !== 'Matériel' && r.cents !== null).sort((a, b) => b.cents - a.cents).slice(0, 5), null, {onSelect:selectCreation});
     const valid = filtered.filter(r => r.cents !== null);
     BilanCharts.bars($('bilanCompare'), filtered, valid.length ? Math.round(valid.reduce((n, r) => n + r.cents, 0) / valid.length) : null, {onSelect:selectCreation});
