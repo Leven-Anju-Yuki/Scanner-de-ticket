@@ -11,9 +11,9 @@ function harness() {
  ['Autre','R2',140,100,3,3,'Historique conservé'], ['TOTAL','','','','',3,'']
  ].map(row=>row.map(v=>({v,n:''})));
  let writes=0;
- const value=(r,c)=>cells[r-1]?.[c-1] || {v:'',n:''};
+ const hidden=new Map();const value=(r,c)=>{if(c>=8){const key=r+':'+c;if(!hidden.has(key))hidden.set(key,{v:'',n:''});return hidden.get(key);}return cells[r-1]?.[c-1] || {v:'',n:''};};
  const display=(r,c)=> {const v=value(r,c).v; if(typeof v==='string'&&v.startsWith('=SUM(')) {const m=v.match(/F(\d+):F(\d+)/); return String(cells.slice(+m[1]-1,+m[2]).reduce((n,row)=>n+Number(row[5]?.v||0),0));} return String(v);};
- const sheet={getLastRow:()=>cells.length,insertRowsBefore(r,n){writes++;cells.splice(r-1,0,...Array.from({length:n},()=>Array.from({length:7},()=>({v:'',n:''}))));}, autoResizeRows(){},
+ const sheet={getLastRow:()=>cells.length,getMaxColumns:()=>26,hideColumns(){},insertRowsBefore(r,n){writes++;cells.splice(r-1,0,...Array.from({length:n},()=>Array.from({length:7},()=>({v:'',n:''}))));}, autoResizeRows(){},
  getRange(r,c,h=1,w=1){const range={
  getValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>value(r+i,c+j).v)),
  getFormulas:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>String(value(r+i,c+j).v).startsWith('=')?value(r+i,c+j).v:'')),
@@ -28,7 +28,7 @@ function harness() {
  vm.runInContext(fs.readFileSync('google-apps-script/Code.gs','utf8')+'\n'+fs.readFileSync('google-apps-script/History.gs','utf8').replace(/const HISTORY_ALLOWED_ACCOUNT_HASH = [^;]+;/, 'const HISTORY_ALLOWED_ACCOUNT_HASH = '+JSON.stringify(crypto.createHash('sha256').update('owner@gmail.com').digest('hex'))+';'),ctx);
  const block=ctx.readOutfits(sheet)[0];
  const payload={googleAccessToken:'valid',targetId:block.id,targetVersion:block.version,rows:[['Tissu','R1',140,150,3,2],['Bouton','B1','',2,1,0.5]],decisions:[{action:'sum',row:2},{action:'add'}]};
- return {ctx,sheet,cells,payload,writes:()=>writes};
+ return {ctx,sheet,cells,payload,hidden,writes:()=>writes};
 }
 let h=harness(); const later=JSON.stringify(h.cells.slice(3));
 h.ctx.mergeOutfit(h.sheet,h.payload);
@@ -40,5 +40,5 @@ h=harness();h.payload.decisions[0].row=99;assert.throws(()=>h.ctx.mergeOutfit(h.
 h=harness();h.payload.decisions=[{action:'skip'},{action:'skip'}];const before=JSON.stringify(h.cells);h.ctx.mergeOutfit(h.sheet,h.payload);assert.equal(JSON.stringify(h.cells),before);
 console.log('OK : fusion, ajout avant total, sommes, notes et tableaux suivants préservés, données périmées refusées avant écriture.');
 h=harness();h.payload.purchaseDates=['2025-11-05','2025-11-06'];h.ctx.mergeOutfit(h.sheet,h.payload);
-assert.equal(h.cells[1][6].v,'Note à conserver\nDate d’achat : 05/11/2025\nDates d’achat : partiellement inconnues');assert.equal(h.cells[2][6].v,'Date d’achat : 06/11/2025');
+assert.equal(h.cells[1][6].v,'Note à conserver');assert.equal(h.cells[2][6].v,'');assert.ok(h.hidden.get('2:12').v.includes('2025-11-05'));assert.ok(h.hidden.get('3:12').v.includes('2025-11-06'));assert.equal(JSON.parse(h.hidden.get('2:12').v.slice(15)).unknown,true);
 console.log('OK : dates des nouveaux achats conservées pendant la fusion, sans effacer les notes.');

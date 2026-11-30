@@ -29,17 +29,50 @@ async function prepareTicketImage(file) {
     });
     await load(source);
   }
-  const ratio = Math.min(2, Math.max(1, 1400 / preview.naturalWidth),
-    3200 / Math.max(preview.naturalWidth, preview.naturalHeight));
+  let source=preview,bitmap;
+  if(typeof createImageBitmap==='function'){try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});source=bitmap;}catch(_){}}
+  const width=source.naturalWidth||source.width,height=source.naturalHeight||source.height;
+  const crop=receiptPaperBounds(source,width,height);
+  // Préserver les détails du papier plutôt que consacrer les pixels au fond de la photo.
+  const ratio=Math.min(2,Math.max(1,1800/crop.width),6000/Math.max(crop.width,crop.height),Math.sqrt(8000000/(crop.width*crop.height)));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(preview.naturalWidth * ratio));
-  canvas.height = Math.max(1, Math.round(preview.naturalHeight * ratio));
+  canvas.width = Math.max(1, Math.round(crop.width * ratio));
+  canvas.height = Math.max(1, Math.round(crop.height * ratio));
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Préparation de l’image impossible.");
+  if (!context) {bitmap?.close();throw new Error("Préparation de l’image impossible.");}
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(preview, 0, 0, canvas.width, canvas.height);
+  context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+  try{context.drawImage(source,crop.x,crop.y,crop.width,crop.height,0,0,canvas.width,canvas.height);}finally{bitmap?.close();}
   return canvas;
+}
+function receiptPaperBounds(source,width,height){
+  const full={x:0,y:0,width,height};
+  try{
+    const probe=document.createElement('canvas'),ratio=Math.min(1,360/Math.max(width,height));probe.width=Math.max(1,Math.round(width*ratio));probe.height=Math.max(1,Math.round(height*ratio));
+    const ctx=probe.getContext('2d');if(!ctx?.getImageData)return full;ctx.drawImage(source,0,0,probe.width,probe.height);
+    return paperBoundsFromPixels(ctx.getImageData(0,0,probe.width,probe.height).data,probe.width,probe.height,width,height);
+  }catch(_){return full;}
+}
+function paperBoundsFromPixels(pixels,w,h,width=w,height=h){
+  const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let best=null;
+  const white=i=>{const at=i*4,r=pixels[at],g=pixels[at+1],b=pixels[at+2];return Math.min(r,g,b)>155&&Math.max(r,g,b)-Math.min(r,g,b)<45;};
+  for(let start=0;start<w*h;start++){
+    if(seen[start]||!white(start))continue;let head=0,tail=1,minX=w,minY=h,maxX=0,maxY=0;queue[0]=start;seen[start]=1;
+    while(head<tail){const i=queue[head++],x=i%w,y=Math.floor(i/w);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+      for(const next of [x?i-1:-1,x<w-1?i+1:-1,y?i-w:-1,y<h-1?i+w:-1])if(next>=0&&!seen[next]&&white(next)){seen[next]=1;queue[tail++]=next;}
+    }if(!best||tail>best.count)best={count:tail,minX,minY,maxX,maxY};
+  }
+  if(!best||best.count<w*h*.18||best.count/((best.maxX-best.minX+1)*(best.maxY-best.minY+1))<.45)return{x:0,y:0,width,height};
+  const pad=Math.ceil(Math.max(w,h)*.025),left=Math.max(0,best.minX-pad),top=Math.max(0,best.minY-pad),right=Math.min(w,best.maxX+pad+1),bottom=Math.min(h,best.maxY+pad+1);
+  return{x:left/w*width,y:top/h*height,width:(right-left)/w*width,height:(bottom-top)/h*height};
+}
+function receiptReadingScore(data){
+  const articles=parseReceipt(data.text,data.confidence).articles;
+  let score=Number(data.confidence||0)/10;
+  articles.forEach(a=>{const numbers=[a.taille,a.prixUnitaire,a.prix].filter(v=>v!==''&&Number.isFinite(Number(v))).length;
+    if(numbers<2){score-=8;return;}score+=numbers*3+(/^[A-Z0-9][A-Z0-9.\-]{2,30}$/i.test(a.reference)?4:0)+(a.nom?1:0)+(numbers===3?12:0);
+  });return score;
 }
 
 function receiptIdentity(text) {
@@ -190,17 +223,21 @@ async function readTicket(event) {
           : "Chargement du lecteur de tickets…";
       }
     });
-    let result = await worker.recognize(image);
-    const score = data => parseReceipt(data.text, data.confidence).articles.reduce((n, a) => n + (a.nom ? 1 : 0) + (a.prix ? 3 : 0) + (a.taille ? 2 : 0) + (a.reference ? 1 : 0), 0);
+    await worker.setParameters({tessedit_pageseg_mode:'4',preserve_interword_spaces:'1'});
+    let result = await worker.recognize(image,{rotateAuto:true});
     // Une première lecture vide ne doit pas empêcher la seconde lecture.
     // Les tickets d'autres magasins n'ont pas forcément les références « 123456/ ».
     if (!parseReceipt(result.data.text, result.data.confidence).articles.length || result.data.confidence < 85) {
       debug.textContent = "Seconde lecture des colonnes du ticket…";
-      try {
-        await worker.setParameters({ tessedit_pageseg_mode: "11" });
-        const retry = await worker.recognize(image);
-        if (score(retry.data) > score(result.data) || (score(retry.data) === score(result.data) && retry.data.confidence > result.data.confidence)) result = retry;
-      } catch (_) { /* Conserver la première lecture si le second passage échoue. */ }
+      for(const mode of ['6','11']){
+        try {
+          await worker.setParameters({ tessedit_pageseg_mode:mode });
+          const retry = await worker.recognize(image,{rotateAuto:true});
+          if(receiptReadingScore(retry.data)>receiptReadingScore(result.data))result=retry;
+          const parsed=parseReceipt(result.data.text,result.data.confidence);
+          if(result.data.confidence>=85&&parsed.articles.length&&parsed.articles.every(a=>a.prix&&a.taille&&a.prixUnitaire))break;
+        } catch (_) { /* Conserver le meilleur résultat si un autre passage échoue. */ }
+      }
     }
     importReceipt(result.data.text, result.data.confidence, fileKey);
   } catch (error) {

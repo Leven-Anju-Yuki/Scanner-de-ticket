@@ -114,6 +114,10 @@ Aucun article de test n'est envoyé à la feuille principale.
 
 ## OCR
 
+Les dates d’achat des articles sont conservées dans la colonne technique L masquée de Feuille 1, indépendamment de la colonne Note. La note reste disponible pour le texte personnel. Les anciennes dates automatiques sont transférées avant d’être retirées des notes ; les dates du bandeau et du bilan restent distinctes et conservées. Les noms des articles sont affichés en Arial dans le classeur.
+
+Sur téléphone comme sur PC, la préparation tente de lire les pixels du fichier avec leur orientation, de repérer la zone de papier et d’écarter le fond avec une marge. Si le papier n’est pas clairement détecté, l’image entière est conservée. Les longs tickets ne sont plus systématiquement ramenés à 3 200 pixels de haut : la limite est de 6 000 pixels et environ 8 millions de pixels au total. Plusieurs modes de lecture sont comparés selon les champs réellement reconnus ; un texte brouillé comportant beaucoup de faux articles n’est plus avantagé par leur seul nombre. Aucune valeur numérique n’est inventée pour compléter un champ manquant. La qualité sur un téléphone réel reste à vérifier avec le fichier exact concerné.
+
 ### Aide à la correction des noms
 
 Les espaces oubliés ou ajoutés au milieu d’un mot et certaines lettres mal lues donnent lieu à une proposition séparée. Le bouton « Utiliser ce nom uniquement » modifie uniquement la cellule du nom, après validation. Une correction manuelle plus récente est conservée. Les références, dimensions, quantités, tarifs, prix payés et dates ne sont pas modifiés par cette aide. Le total n’est pas recalculé par ce bouton.

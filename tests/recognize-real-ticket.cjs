@@ -3,10 +3,11 @@ async function main(){
  const image=process.argv[2]; if(!image||!fs.existsSync(image))throw Error('Indiquer le chemin privé de la photo du ticket à tester.');
  const worker=await createWorker('fra',1,{cachePath:'.ocr-cache'});
  try{
-  const standard=await worker.recognize(image);await worker.setParameters({tessedit_pageseg_mode:'11'});const sparse=await worker.recognize(image);
+  await worker.setParameters({tessedit_pageseg_mode:'4',preserve_interword_spaces:'1'});
+  const standard=await worker.recognize(image,{rotateAuto:true});
   const ctx=vm.createContext({});vm.runInContext(fs.readFileSync('assets/js/parser.js','utf8'),ctx);
-  const score=data=>ctx.parseReceipt(data.text,data.confidence).articles.reduce((n,a)=>n+(a.prix?3:0)+(a.taille?2:0)+(a.reference?1:0),0);
-  const chosen=score(sparse.data)>=score(standard.data)?sparse.data:standard.data;
+  const scoring=require('./receipt-flow.cjs').app([]).ctx;let chosen=standard.data;
+  for(const mode of ['6','11']){await worker.setParameters({tessedit_pageseg_mode:mode});const result=await worker.recognize(image,{rotateAuto:true});if(scoring.receiptReadingScore(result.data)>scoring.receiptReadingScore(chosen))chosen=result.data;}
   const receipt=ctx.parseReceipt(chosen.text,chosen.confidence);
   assert.equal(receipt.articles.length,6);assert.equal(Math.round(receipt.articles.reduce((n,a)=>n+Number(a.prix||0),0)*100),9038);
   const purchase=ctx.parseReceiptDate(chosen.text);assert.equal(purchase.date,'2025-11-05');

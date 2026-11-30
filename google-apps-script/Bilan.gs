@@ -39,6 +39,7 @@ function bilanResponse(data) {
       const record = records.find(row => row.id === encodeURIComponent(normalized) + ':' + occurrence);
       if (!record || record.dateExplicit || record.date || !block.rows.length) return;
       const dates = block.rows.map(row => {
+        if(typeof articlePurchaseDates==='function'){const record=articlePurchaseDates(detail,row.row,row.note);return !record.unknown&&record.dates.length===1?record.dates[0]:'';}
         if (String(row.note || '').includes('Dates d’achat : partiellement inconnues')) return '';
         const matches = Array.from(String(row.note || '').matchAll(/Date d’achat : (\d{2})\/(\d{2})\/(\d{4})/g));
         return matches.length === 1 ? matches[0][3] + '-' + matches[0][2] + '-' + matches[0][1] : '';

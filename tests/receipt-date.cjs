@@ -10,11 +10,11 @@ assert.ok(h.tbody.children.every(row=>row.dataset.purchaseDate==='2025-11-05'));
 h.ctx.setPurchaseDate(h.tbody.children[0],'2025-11-06');assert.equal(h.ctx.importReceipt(ticket,90),0);assert.equal(h.tbody.children[0].dataset.purchaseDate,'2025-11-06','Rescanner ne remplace pas la date corrigée');
 const backend=harness();const row=['Tissu','REF',140,100,9.99,9.99];
 const payload={rows:[row],total:9.99,tenue:'Date test',purchaseDates:['2025-11-05'],requestId:'receipt-date-test-001'};
-assert.equal(backend.post(payload),'ok');assert.ok(backend.cells.some(r=>r[6]==='Date d’achat : 05/11/2025'));
+assert.equal(backend.post(payload),'ok');assert.ok(!backend.cells.some(r=>String(r[6]||'').includes('Date d’achat')));assert.ok([...backend.tracking.entries()].some(([key,value])=>key.endsWith(':12')&&String(value).includes('2025-11-05')));
 const count=backend.writes();assert.equal(backend.post(payload),'ok');assert.equal(backend.writes(),count);
 assert.match(backend.post({...payload,purchaseDates:['2025-11-06']}),/error:/,'Une date modifiée change aussi l’identité de l’envoi');
 assert.match(backend.post({...payload,requestId:'receipt-date-test-002',purchaseDates:['2025-02-30']}),/error:/);assert.equal(backend.writes(),count);
-console.log('OK : date du ticket 05/11/2025, six articles et 90,38 €, correction conservée au rescan, date envoyée dans Note et validation avant écriture.');
+console.log('OK : date du ticket 05/11/2025 conservée en colonne masquée, Note libre, six articles et 90,38 €, correction conservée au rescan et validation avant écriture.');
 function dateInBilan(notes, explicit) {
   const rows=[['Bilan'],['Total',4],[],[],[],[],['Création','Coût (€)'],['Robe',4]];
   const detail=[['Nom\nRobe','Référence','Largeur','Quantité','Prix','Tarif','Note'],...notes.map(note=>['Tissu','R',140,100,2,2,note]),['TOTAL','','','',4,'','']];

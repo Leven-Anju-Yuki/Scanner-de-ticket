@@ -28,7 +28,7 @@ function readOutfits(sheet) {
   return Couture.blocks(matrix).filter(block => block.end).map(block => {
     const range = sheet.getRange(block.start, 1, block.end - block.start + 1, 7);
     const formulas = range.getFormulas();
-    block.version = historyHash(JSON.stringify([range.getValues(), formulas, range.getNotes()]));
+    block.version = historyHash(JSON.stringify([range.getValues(), formulas, range.getNotes(),sheet.getMaxColumns?.()>=12?sheet.getRange(block.start,12,block.end-block.start+1,1).getDisplayValues():[]]));
     block.total = sheet.getRange(block.end, block.priceColumn).getDisplayValue();
     block.rows.forEach(item => { item.formulaColumns = [0, 1, 2, 3, block.priceColumn - 1, block.rateColumn - 1, 6].map(col => Boolean(formulas[item.row - block.start]?.[col])); });
     return block;
@@ -65,12 +65,9 @@ function mergeOutfit(sheet, data, confirmStored) {
       current[3] = sum.amount; current[4] = sum.paid;
       amounts.set(existing.row, current);
       const previous = datedNotes.has(existing.row) ? datedNotes.get(existing.row) : existing.note || '';
-      if (purchaseDates[index] || /Date d’achat :/.test(previous)) {
-        let note = purchaseDateNote(purchaseDates[index], previous);
-        if ((!purchaseDates[index] || !/Date d’achat :/.test(previous)) && !note.includes('Dates d’achat : partiellement inconnues'))
-          note += '\nDates d’achat : partiellement inconnues';
-        datedNotes.set(existing.row, note);
-      }
+      const record=datedNotes.has(existing.row)?datedNotes.get(existing.row):articlePurchaseDates(sheet,existing.row,previous);
+      if(purchaseDates[index])record.dates=[...new Set([...record.dates,purchaseDates[index]])];else record.unknown=true;
+      datedNotes.set(existing.row,record);
     } else {
       additions.push(row);
       additionDates.push(purchaseDates[index]);
@@ -86,11 +83,16 @@ function mergeOutfit(sheet, data, confirmStored) {
   for (const change of changes) {
     sheet.getRange(change.row, 4).setValue(change.amount);
     sheet.getRange(change.row, block.priceColumn).setValue(change.paid);
-    if (datedNotes.has(change.row)) sheet.getRange(change.row, 7).setValue(literalText(datedNotes.get(change.row)));
+    if (datedNotes.has(change.row)) {
+      const previous=sheet.getRange(change.row,7).getDisplayValues()[0][0],clean=cleanPurchaseNote(previous);
+      if(clean!==previous)sheet.getRange(change.row,7).setValue(literalText(clean));
+      writeArticlePurchaseDates(sheet,change.row,datedNotes.get(change.row));
+    }
   }
   if (additions.length) {
     const values = buildBlock({ rows: additions, purchaseDates: additionDates, total: additions.reduce((n, row) => n + Math.round(decimalValue(row[4], "Prix") * 100), 0) / 100, tenue: "" }, block.priceColumn).slice(1, -1);
     sheet.getRange(block.end, 1, additions.length, 7).setValues(values);
+    writePurchaseDateRows(sheet,block.end,additionDates);
     sheet.getRange(block.start + 1, 1, 1, 7).copyFormatToRange(sheet, 1, 7, block.end, block.end + additions.length - 1);
     sheet.getRange(block.end, 2, additions.length, 1).setNumberFormat("@");
     sheet.autoResizeRows(block.end, additions.length);
@@ -106,5 +108,6 @@ function mergeOutfit(sheet, data, confirmStored) {
   const readTotal=decimalValue(newFooter.getDisplayValue(),'Total enregistré');
   if(Math.abs(Number(readTotal)-(Math.round(Number(oldTotal||0)*100)+delta)/100)>0.001)throw new Error('Total enregistré non confirmé : vérifie la feuille avant tout nouvel envoi.');
   if(confirmStored)confirmStored(saved);
+  sheet.hideColumns(12,1);
   return saved;
 }

@@ -20,7 +20,7 @@ function applyOutfitDesign(sheet, block) {
     const body = sheet.getRange(block.start + 1, 1, count, 7);
     body.setBackgrounds(Array.from({ length: count }, (_, i) => Array(7).fill(i % 2 ? '#fcf8fd' : '#ffffff')))
       .setWrap(true).setBorder(null, null, null, null, true, true, line, SpreadsheetApp.BorderStyle.SOLID);
-    sheet.getRange(block.start + 1, 1, count, 1).setFontFamily('Dancing Script').setFontSize(13).setHorizontalAlignment('left');
+    sheet.getRange(block.start + 1, 1, count, 1).setFontFamily('Arial').setFontSize(11).setHorizontalAlignment('left');
     sheet.getRange(block.start + 1, 2, count, 1).setFontColor('#746277').setHorizontalAlignment('left');
     sheet.getRange(block.start + 1, 3, count, 4).setHorizontalAlignment('right');
     sheet.getRange(block.start + 1, 7, count, 1).setFontFamily('Dancing Script').setFontSize(12).setHorizontalAlignment('left');

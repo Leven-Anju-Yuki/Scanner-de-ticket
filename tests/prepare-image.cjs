@@ -5,7 +5,7 @@ async function main(){
  const input={addEventListener(){}};
  const ctx=vm.createContext({queueMicrotask,URL:{createObjectURL:()=> 'blob:unsupported',revokeObjectURL(){}},FileReader:class{readAsDataURL(){fallback++;queueMicrotask(()=>{if(readError)this.onerror();else{this.result='data:image/jpeg;base64,test';this.onload();}});}},document:{getElementById:id=>id==='ticketPreview'?preview:input,createElement:()=>({getContext:()=>({fillRect(){},drawImage(){draws++;}})})}});
  vm.runInContext(fs.readFileSync('assets/js/ocr.js','utf8'),ctx);
- const canvas=await ctx.prepareTicketImage({});assert.equal(fallback,1);assert.equal(draws,1);assert.ok(canvas.width>0&&canvas.height<=3200);
+ const canvas=await ctx.prepareTicketImage({});assert.equal(fallback,1);assert.equal(draws,1);assert.ok(canvas.width>0&&canvas.height<=6000&&canvas.width*canvas.height<=8010000);
  readError=true;await assert.rejects(()=>ctx.prepareTicketImage({}),/Impossible de lire/);assert.equal(draws,1);
  console.log('OK : secours FileReader après URL blob refusée et erreur de lecture sans faux résultat.');
 }main().catch(e=>{console.error(e);process.exitCode=1;});

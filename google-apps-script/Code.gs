@@ -41,10 +41,24 @@ function validatedPurchaseDates(data) {
     throw new Error('Date d’achat invalide.');
   return data.purchaseDates;
 }
-function purchaseDateNote(date, previous = '') {
-  if (!date) return previous;
-  const line = 'Date d’achat : ' + date.split('-').reverse().join('/');
-  return String(previous).split('\n').includes(line) ? previous : [previous, line].filter(Boolean).join('\n');
+function cleanPurchaseNote(note){return String(note||'').split('\n').filter(line=>!/^Date d[’']achat : \d{2}\/\d{2}\/\d{4}$/.test(line.trim())&&!/^Dates d[’']achat : partiellement inconnues$/.test(line.trim())).join('\n');}
+function articlePurchaseDates(sheet,row,note){
+  const raw=sheet.getMaxColumns?.()>=12?sheet.getRange(row,12).getDisplayValues()[0][0]:'';
+  if(raw){if(!String(raw).startsWith('couture:achats:'))throw new Error('La colonne L contient une autre donnée : dates non modifiées.');return JSON.parse(String(raw).slice(15));}
+  const source=String(note||''),dates=Array.from(source.matchAll(/Date d[’']achat : (\d{2})\/(\d{2})\/(\d{4})/g),m=>m[3]+'-'+m[2]+'-'+m[1]);
+  return{dates:[...new Set(dates)],unknown:!dates.length||source.includes('partiellement inconnues')};
+}
+function writeArticlePurchaseDates(sheet,row,record){
+  if(sheet.getMaxColumns()<12)sheet.insertColumnsAfter(sheet.getMaxColumns(),12-sheet.getMaxColumns());
+  const range=sheet.getRange(row,12),raw=range.getDisplayValues()[0][0];if(raw&&!String(raw).startsWith('couture:achats:'))throw new Error('La colonne L contient une autre donnée.');
+  range.setValue('couture:achats:'+JSON.stringify(record));
+}
+function writePurchaseDateRows(sheet,start,dates){
+  if(!dates.length)return;
+  if(sheet.getMaxColumns()<12)sheet.insertColumnsAfter(sheet.getMaxColumns(),12-sheet.getMaxColumns());
+  const range=sheet.getRange(start,12,dates.length,1);
+  if(range.getDisplayValues().some(row=>row[0]))throw new Error('La colonne L contient déjà une donnée.');
+  range.setValues(dates.map(date=>['couture:achats:'+JSON.stringify({dates:date?[date]:[],unknown:!date})]));
 }
 
 function buildBlock(data, priceColumn = 5) {
@@ -59,7 +73,7 @@ function buildBlock(data, priceColumn = 5) {
   const rows = data.rows.map((row, index) => [
     literalText(row[0]), literalText(row[1]),
     decimalValue(row[2], "Largeur"), decimalValue(row[3], "Hauteur / quantité"),
-    decimalValue(row[4], "Prix"), decimalValue(row[5], "Tarif"), purchaseDateNote(purchaseDates[index])
+    decimalValue(row[4], "Prix"), decimalValue(row[5], "Tarif"), ''
   ]);
   const cents = rows.reduce((sum, row) => sum + Math.round((Number(row[4]) + Number.EPSILON * Math.max(1, Number(row[4]))) * 100), 0);
   const total = decimalValue(data.total, "Total");
@@ -85,10 +99,12 @@ function appendOutfit(sheet, data, confirmStored) {
   if (end > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), end - sheet.getMaxRows());
   if (sheet.getMaxColumns() < 7) sheet.insertColumnsAfter(sheet.getMaxColumns(), 7 - sheet.getMaxColumns());
   sheet.getRange(start, 1, block.length, 7).setValues(block);
+  writePurchaseDateRows(sheet,start+1,validatedPurchaseDates(data));
   SpreadsheetApp.flush();
   const actual=sheet.getRange(start,1,block.length,7).getValues();
   if(actual.some((row,i)=>row.some((value,j)=>String(value)!==String(block[i][j])&&String(value)!==String(block[i][j]).replace(/^'/,''))))throw new Error('Vérification des articles écrits impossible : vérifie la feuille.');
   if(confirmStored)confirmStored({start,count:block.length});
+  sheet.hideColumns(12,1);
   formatBlock(sheet, start, block.length, template);
   return { start: start, count: block.length };
 }

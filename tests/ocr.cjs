@@ -63,6 +63,7 @@ async function main() {
   // Une photo déclenche uniquement l'OCR, jamais l'envoi Sheets.
   context.prepareTicketImage = async () => ({ canvas: true });
   context.Tesseract = { createWorker: async () => ({
+    setParameters:async()=>{},
     recognize: async () => ({ data: { text: 'BOUTONS 2,00\n1 x 2,00 2,00', confidence: 90 } }),
     terminate: async () => { workerClosed++; }
   }) };
@@ -75,6 +76,7 @@ async function main() {
   assert.equal(elements.sendToSheet.disabled, false);
   const rowCount = tbody.children.length;
   context.Tesseract.createWorker = async () => ({
+    setParameters:async()=>{},
     recognize: async () => { throw Error('Photo floue'); },
     terminate: async () => { workerClosed++; }
   });
