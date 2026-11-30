@@ -7,9 +7,11 @@ function trackingISO(value) {
 }
 function trackingDate(value) {
   if (!value) return '';
-  if (value instanceof Date) return Utilities.formatDate(value, 'Europe/Paris', 'yyyy-MM-dd');
-  let raw = String(value).trim();
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) raw = raw.split('/').reverse().join('-');
+  if (Object.prototype.toString.call(value) === '[object Date]') return Number.isFinite(value.getTime()) ? Utilities.formatDate(value, 'Europe/Paris', 'yyyy-MM-dd') : '';
+  if(typeof value==='number')return Number.isFinite(value)&&value>=1&&value<=2958465?new Date((Math.floor(value)-25569)*86400000).toISOString().slice(0,10):'';
+  let raw = String(value).trim().replace(/^achat\s*:\s*/i,'').trim();
+  const french=raw.match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})$/);
+  if(french){const year=french[3].length===2?String((Number(french[3])>=70?1900:2000)+Number(french[3])):french[3];raw=year+'-'+french[2].padStart(2,'0')+'-'+french[1].padStart(2,'0');}
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) && Number.isFinite(Date.parse(raw)) && new Date(raw).toISOString().slice(0, 10) === raw ? raw : '';
 }
 function trackingEditedStamp(value) {
@@ -148,7 +150,13 @@ function onEdit(e) {
         const summary = inSummary ? sheet.getRange(block.end + 1, 1, 1, 7).getValues()[0] : null;
         const categoryInput = summary ? String(summary[0]).replace(/^Catégorie\s*:\s*/i, '') : old[0];
         const category = CoutureBilan.categories.includes(categoryInput) ? categoryInput : info?.values[2] || CoutureBilan.category(block.name);
-        const date = trackingDate(summary ? summary[2] : old[1]);
+        const purchaseEdited=inSummary&&firstColumn<=4&&lastColumn>=3;
+        let purchaseInput=summary?summary[2]:old[1];
+        if(purchaseEdited&&!trackingDate(purchaseInput)&&typeof e.value==='string')purchaseInput=e.value;
+        const date = trackingDate(purchaseInput);
+        // Une date non comprise reste visible ; ne jamais la remplacer silencieusement par du vide.
+        const placeholder=/^(?:Achat\s*:\s*)?[—–-]?$/.test(String(purchaseInput??'').trim());
+        if(purchaseInput&&!date&&!placeholder){e.source.toast?.('Date d’achat non reconnue. Saisis par exemple 01/05/2025. Ta saisie a été conservée.','Date d’achat',8);continue;}
         const creationEdited=inSummary&&touches(5), modificationEdited=inSummary&&touches(7);
         const created = creationEdited ? trackingEditedStamp(summary[4]) : trackingISO(info?.values[7]) || trackingISO(old[2]);
         const modified = modificationEdited ? trackingEditedStamp(summary[6]) : now;
@@ -162,6 +170,7 @@ function onEdit(e) {
         if (info.row < e.range.getRow() || info.row > e.range.getLastRow()) continue;
         const metadata = info.values.slice(2, 5);
         if (!CoutureBilan.categories.includes(metadata[0])) continue;
+        if(touches(5)){const input=sheet.getRange(info.row,5).getValues()[0][0];if(input&&!trackingDate(input)){e.source.toast?.('Date d’achat non reconnue : ta saisie reste conservée.','Date d’achat',8);continue;}}
         const modified=touches(6)?trackingEditedStamp(sheet.getRange(info.row,6).getValues()[0][0]):now;
         const created=touches(8)?trackingEditedStamp(sheet.getRange(info.row,8).getValues()[0][0]):trackingISO(info.values[7]);
         sheet.getRange(info.row, 6, 1, 2).setNumberFormat('@').setValues([[modified, JSON.stringify(metadata)]]);
