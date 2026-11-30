@@ -17,7 +17,7 @@
 @media(prefers-reduced-motion:reduce){.atelier-app *{transition:none!important;scroll-behavior:auto!important}}
 @media print{.atelier-app .app-header,.atelier-app .main-nav,.atelier-app .app-footer,.header-actions,.library-state,.library-filters,.outfit-editor-actions{display:none!important}.atelier-app{background:white;padding:0}.atelier-app .bilan-cards{grid-template-columns:repeat(4,1fr)}.atelier-app .bilan-charts{grid-template-columns:1fr 1fr}.atelier-app .bilan-panel{break-inside:avoid;box-shadow:none}.atelier-app .bilan-card:first-child{background:#eee;color:#222}.atelier-app .bilan-card:first-child strong,.atelier-app .bilan-card:first-child span{color:#222}.atelier-app .bilan-highlights{grid-template-columns:repeat(4,1fr)}.atelier-app .bilan-filters{display:none}.atelier-app .bilan-panel input[type=range]{display:none}.atelier-app .chart-bar-item{break-inside:avoid}}
 
-/* Carnet rose et prune : les ornements restent hors des zones de saisie. */
+/* Carnet de couture : les ornements restent hors des zones de saisie. */
 @media screen {
  .atelier-app{--plum:#502844;--rose:#b65391;--muted:#735b6c;--edge:#dec9d8;--soft:#f7eaf3;background:radial-gradient(ellipse at 0 0,#f1d9e9,transparent 55%),radial-gradient(ellipse at 100% 80%,#ebe2f4,transparent 50%),#fff9fc;font-size:16px}
  .atelier-app .app-header{padding:22px 26px;background:#fffafde8;border:1px solid var(--edge);border-radius:24px;box-shadow:0 8px 26px #63324d08;position:relative}
@@ -65,3 +65,28 @@
 
 /* Photo privee de la creation dans son accordeon. */
 .creation-photo{margin:18px 0 24px;padding:18px;border:1px solid #e7d8e3;border-radius:16px;background:#fcf8fc}.creation-photo h3{margin:0 0 12px;font-size:20px}.creation-photo>img{display:block;max-width:100%;width:auto;max-height:360px;object-fit:contain;border-radius:12px;margin:0 auto 16px}.creation-photo>p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.photo-actions{display:flex;flex-wrap:wrap;gap:10px}.photo-actions label{position:relative;cursor:pointer;display:inline-flex;align-items:center}.photo-actions input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.photo-actions label:focus-within{outline:2px solid #bd69a9}.photo-actions button{font-size:12px}
+
+/* Palette personnelle : noir, prune, lavande et rouge sang. */
+@media screen {
+ .atelier-app{color-scheme:dark;--plum:#ece4fa;--rose:#ad9bd6;--mauve:#ad9bd6;--paper:#1c1722;--soft:#302438;--edge:#594361;--muted:#c0afcb;color:#ece4fa;background:radial-gradient(ellipse at 0 0,#39213f,transparent 58%),#100e14}
+ .atelier-app .app-header,.atelier-app .main-nav,.atelier-app .tenue-container,.atelier-app .bilan-panel,.atelier-app .bilan-card,.atelier-app .filters-row,.atelier-app .bilan-filters{background:#1d1723;border-color:#594361;box-shadow:0 6px 24px #0003}
+ .atelier-app .app-header:after{border-color:#70587f}.atelier-app .brand-mark{background:#e5dcf2}
+ .atelier-app h1,.atelier-app h2,.atelier-app h3,.atelier-app .outfit-title strong,.atelier-app .tenue-title{color:#ece4fa}
+ .atelier-app .app-header p,.atelier-app .eyebrow,.atelier-app .page-heading p,.atelier-app .scan-help,.atelier-app .field-help,.atelier-app .filters-row label,.atelier-app .bilan-filters label,.atelier-app .outfit-metadata>label,.atelier-app .outfit-stamps,.atelier-app .outfit-title small,.atelier-app .outfit-footer>span,.atelier-app .bilan-card span,.atelier-app .bilan-card strong,.atelier-app .library-overview>p{color:#d0bedc}
+ .atelier-app button,.atelier-app .secondary-button,.atelier-app #historyPanel button{background:#302438;color:#ece4fa;border-color:#675072}
+ .atelier-app button:hover{background:#453151;border-color:#ad9bd6}
+ .atelier-app .main-nav button{background:transparent;color:#cdbbda}.atelier-app .main-nav button[aria-current=page],.atelier-app .primary-button,.atelier-app #sendToSheet,.atelier-app .bilan-card:first-child{background:linear-gradient(120deg,#542e62,#792b3c);color:#fff;border-color:#9c667c}
+ .atelier-app .primary-button:hover,.atelier-app #sendToSheet:hover{background:#713349}
+ .outfit-accordion{background:#1d1723;border-color:#594361}.outfit-accordion>summary{background:linear-gradient(110deg,#211927,#302035)}.outfit-accordion>summary:hover,.outfit-accordion[open]>summary{background:#39253f}.outfit-accordion[open]{border-color:#aa92bd}.outfit-accordion[open]>summary{border-bottom-color:#795c88}
+ .outfit-icon{background:#452d50;color:#d4c2ed;border-color:#6e507e}.outfit-amount{color:#e4d7fa;background:#18131e;border-color:#70527c}.outfit-content,.atelier-app .incoming-pane{background:#1d1723}
+ .atelier-app input:not([type=checkbox]):not([type=range]),.atelier-app select,.atelier-app textarea,.atelier-app .tenue-table td[contenteditable]{background:#17131d;color:#f0e9fa;border-color:#675072}
+ .atelier-app .outfit-table input,.atelier-app .outfit-table textarea{background:transparent;color:#f0e9fa}.atelier-app .outfit-table input:hover,.atelier-app .outfit-table textarea:hover,.atelier-app .tenue-table td[contenteditable]:focus{background:#38283f}
+ .atelier-app .outfit-table th,.atelier-app .tenue-table th,.atelier-app .bilan-table th{background:#39253f;color:#e3d3f4;border-color:#675072}.outfit-table tbody tr:nth-child(even){background:#281e2f}.outfit-table td,.atelier-app .tenue-table td{border-color:#503c59}.atelier-app .outfit-table :disabled{background:#28222e;color:#b9a7c7}
+ .outfit-footer,.atelier-app tfoot td,.atelier-app .prixCalcule,.atelier-app .tenue-title,.atelier-app .save-panel,.atelier-app #ocrReviewPanel{background:#35223e;color:#eee3fc;border-color:#70527c}
+ .atelier-app .scan-choice{background:#2b1d32;border-color:#9d85b4}.atelier-app .scan-choice strong{color:#e3d3f4}.atelier-app .step-heading>span{background:#612b3a;color:#fff}
+ .atelier-app .atelier-empty{background:#211827;border-color:#795c88}.atelier-app #historyPanel,.atelier-app .existing-pane,.creation-photo,.category-creations button{background:#261c2e;border-color:#675072;color:#ece4fa}
+ .atelier-app .chart-legend-item:hover,.atelier-app .chart-legend-item[aria-pressed=true],.category-creations button:hover{background:#39253f;border-color:#9d85b4}.chart-bar-track{background:#3e3047}.legend-label small,.chart-caption{color:#c0afcb!important}
+ .atelier-app .bilan-panel>h3,.atelier-app .page-heading{border-bottom-color:#795c88}.atelier-app .app-footer{border-color:#594361}.atelier-app .rotate-prompt{background:#100e14}.atelier-app .rotate-card{background:#211827;border-color:#795c88}.atelier-app .rotate-card button{background:#542e62;color:#fff}
+ .atelier-app .duplicate-suggestions,.atelier-app .bilan-warnings{background:#3b242d;color:#f0d8dd;border-color:#a35b6b}.atelier-app .duplicate-suggestions button{background:#512a38;color:#fff;border-color:#a35b6b}
+ .atelier-app :is(input,textarea)::placeholder{color:#a995b9;opacity:1}.atelier-app #ocrText{color:#e3d3f4}.atelier-app .photo-actions label{background:#302438;color:#ece4fa}
+}
