@@ -126,3 +126,6 @@
  }
  @media(max-height:550px) and (orientation:landscape){.atelier-app{padding-top:14px}.atelier-app .app-header{min-height:90px;padding:17px 25px;gap:20px}.atelier-app .app-header h1{font-size:30px;margin:4px 0}.atelier-app .brand-mark{width:64px;height:64px;flex-basis:64px}.atelier-app .app-header .eyebrow{font-size:10px}.atelier-app .header-actions{flex-basis:auto}.atelier-app .main-nav{position:static;margin:0 auto 20px}}
 }
+
+/* Le nouvel embleme dore conserve son fond noir dans le bandeau. */
+@media screen{.atelier-app .brand-mark{background:#100e14;border-color:#b78b3f;box-shadow:0 0 0 7px #b78b3f10,0 8px 30px #0005;object-fit:contain}}
