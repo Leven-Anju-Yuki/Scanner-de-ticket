@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actualiser Tissu Planner</title>
 <style>[hidden]{display:none!important}body{margin:0;padding:24px;background:#f5f1e7;color:#251f15;font:16px/1.6 system-ui}main{max-width:520px;margin:8vh auto;padding:28px;background:#fffdf7;border:1px solid #d5bd77;border-radius:18px}img{display:block;width:90px;height:70px;object-fit:contain;margin:auto}h1{font-size:1.5rem}button,a{display:block;padding:14px;border:1px solid #b39750;border-radius:10px;text-align:center}button{width:100%;background:#171510;color:#f0d16a;font-size:1rem;cursor:pointer}small{color:#71644c}</style></head>
-<body><main><img src="assets/image/logo-atelier-512.png?v=20261201-10" alt="Tissu Planner"><h1>Remettre l’application à jour</h1><p>Le brouillon enregistré sur cet appareil est conservé. Cette opération n’envoie rien dans Sheets.</p><p id="status" role="status">Préparation de la mise à jour…</p><button id="retry" type="button">Relancer la mise à jour</button><a id="open" href="index.html?updated=20261201-10" hidden>Ouvrir l’application à jour</a><p><small>Une fois la mise à jour terminée, ferme complètement l’ancienne fenêtre de l’application sur ton téléphone, puis rouvre son icône.</small></p></main>
+<body><main><img src="assets/image/logo-atelier-512.png?v=20261201-11" alt="Tissu Planner"><h1>Remettre l’application à jour</h1><p>Le brouillon enregistré sur cet appareil est conservé. Cette opération n’envoie rien dans Sheets.</p><p id="status" role="status">Préparation de la mise à jour…</p><button id="retry" type="button">Relancer la mise à jour</button><a id="open" href="index.html?updated=20261201-11" hidden>Ouvrir l’application à jour</a><p><small>Une fois la mise à jour terminée, ferme complètement l’ancienne fenêtre de l’application sur ton téléphone, puis rouvre son icône.</small></p></main>
 <script>
-const TARGET_RELEASE = "20261201-10";
+const TARGET_RELEASE = "20261201-11";
 function activated(worker) {
  return new Promise((resolve,reject)=>{
   if(!worker)return reject(Error("Le service de mise à jour est indisponible."));

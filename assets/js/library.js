@@ -96,6 +96,12 @@ var AtelierLibrary = (function () {
     host.append(metadata,stamps);
     if(typeof AtelierPhotos!=='undefined')AtelierPhotos.mount(host,outfit);
     host.append(scroll,foot);
+    if(draft&&!draft.confirmed){
+      const differences=AtelierLibraryCore.differences(outfit,draft),explanation=node('details',null,'draft-differences');
+      explanation.appendChild(node('summary','Voir les '+differences.length+' différence(s) avec Sheets'));
+      explanation.appendChild(node('p','Seuls les écarts ci-dessous empêchent de retirer le brouillon. Une position différente dans le classeur ne crée plus de nouvel article.'));
+      const list=node('ul');for(const diff of differences)list.appendChild(node('li',diff.field+' — Sheets : '+(diff.saved||'vide')+' ; brouillon : '+(diff.draft||'vide')));explanation.appendChild(list);host.appendChild(explanation);
+    }
     if (!CoutureHistory.isConnected()) host.appendChild(node('p','Copie hors connexion. Connecte-toi pour enregistrer tes modifications.','library-hint'));
   }
   function render() {

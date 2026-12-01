@@ -25,6 +25,12 @@ class Element {
  assert.equal(ctx.AtelierLibraryCore.matchesSaved(joined,same),true,'Un déplacement et un format numérique différent ne créent pas de faux brouillon');
  same.items[0].note='Correction non envoyée';assert.equal(ctx.AtelierLibraryCore.matchesSaved(joined,same),false,'Une vraie correction reste en brouillon');
  const old=ctx.AtelierLibraryCore.draft(joined);storage.set('couture:library-drafts:v1',JSON.stringify({'robe:1':old}));
+ const moved=JSON.parse(JSON.stringify(joined));moved.rows[0].row+=100;
+ assert.equal(ctx.AtelierLibraryCore.total(moved,old),joined.cents,'Un tri ne double jamais le total du brouillon');
+ const formatted=JSON.parse(JSON.stringify(joined));formatted.cents=5848;formatted.rows[0].values[2]='150';formatted.rows[0].values[4]='58,48 €';formatted.info.date='2025-07-25';formatted.info.modifiedAt='2026-12-01T16:05:22.225Z';
+ const legacy=ctx.AtelierLibraryCore.draft(joined);legacy.items[0].row=999;legacy.items[0].values[2]='1,5 m';legacy.items[0].values[4]='58.48';legacy.dateVersion=JSON.stringify(['','2026-11-30T10:00:00Z']);legacy.dates={modifiedAt:'2026-11-30T10:00:00.000Z'};
+ assert.equal(ctx.AtelierLibraryCore.total(formatted,legacy),5848);assert.equal(ctx.AtelierLibraryCore.matchesSaved(formatted,legacy),true,'Formats, ancienne date automatique et date achat jamais modifiée ne créent pas un faux brouillon');
+ legacy.items[0].values[4]='60';assert.equal(ctx.AtelierLibraryCore.matchesSaved(formatted,legacy),false);assert.equal(ctx.AtelierLibraryCore.total(formatted,legacy),6000);assert.equal(ctx.AtelierLibraryCore.differences(formatted,legacy).length,1,'Une vraie correction reste visible avec sa différence exacte');
  vm.runInContext(fs.readFileSync('assets/js/library.js','utf8'),ctx);ctx.AtelierLibrary.open(true);await new Promise(setImmediate);
  assert.deepEqual(JSON.parse(storage.get('couture:library-drafts:v1')),{},'Nettoyer les anciens brouillons identiques à Sheets après une lecture authentifiée');
  assert.equal(get('outfitDirty-robe:1').hidden,true);
