@@ -1,19 +1,19 @@
-const CACHE_NAME = "tissu-planner-v35";
-const APP_RELEASE = "20261201-1";
+const CACHE_NAME = "tissu-planner-v36";
+const APP_RELEASE = "20261201-2";
 const FILES_TO_CACHE = [
  "./assets/image/fond-atelier-couture.jpg",
- "./assets/js/creation-photos.js?v=20261201-1",
- "./assets/js/product-names.js?v=20261201-1",
- "./assets/css/atelier.css?v=20261201-1", "./assets/js/library-core.js?v=20261201-1",
- "./assets/js/library.js?v=20261201-1", "./assets/js/router.js?v=20261201-1",
- "./assets/css/bilan.css?v=20261201-1",
- "./assets/js/bilan-core.js?v=20261201-1", "./assets/js/bilan-charts.js?v=20261201-1",
- "./assets/js/bilan-export.js?v=20261201-1", "./assets/js/bilan.js?v=20261201-1",
- "./", "./index.html", "./manifest.json?v=20261201-1", "./assets/css/style.css?v=20261201-1",
- "./assets/js/ocr.js?v=20261201-1", "./assets/js/parser.js?v=20261201-1", "./assets/js/form.js?v=20261201-1",
- "./assets/js/install.js?v=20261201-1", "./assets/js/history.js?v=20261201-1", "./assets/js/history-core.js?v=20261201-1",
- "./assets/js/draft.js?v=20261201-1", "./assets/js/orientation.js?v=20261201-1",
- "./assets/image/favicon_pref_2.png?v=20261201-1", "./assets/image/favicon_pref.png",
+ "./assets/js/creation-photos.js?v=20261201-2",
+ "./assets/js/product-names.js?v=20261201-2",
+ "./assets/css/atelier.css?v=20261201-2", "./assets/js/library-core.js?v=20261201-2",
+ "./assets/js/library.js?v=20261201-2", "./assets/js/router.js?v=20261201-2",
+ "./assets/css/bilan.css?v=20261201-2",
+ "./assets/js/bilan-core.js?v=20261201-2", "./assets/js/bilan-charts.js?v=20261201-2",
+ "./assets/js/bilan-export.js?v=20261201-2", "./assets/js/bilan.js?v=20261201-2",
+ "./", "./index.html", "./manifest.json?v=20261201-2", "./assets/css/style.css?v=20261201-2",
+ "./assets/js/ocr.js?v=20261201-2", "./assets/js/parser.js?v=20261201-2", "./assets/js/form.js?v=20261201-2",
+ "./assets/js/install.js?v=20261201-2", "./assets/js/history.js?v=20261201-2", "./assets/js/history-core.js?v=20261201-2",
+ "./assets/js/draft.js?v=20261201-2", "./assets/js/orientation.js?v=20261201-2",
+ "./assets/image/favicon_pref_2.png?v=20261201-2", "./assets/image/favicon_pref.png",
  "./assets/image/install-pref-192.png", "./assets/image/install-pref-512.png"
 ];
 self.addEventListener("install", event => {

@@ -41,4 +41,29 @@ purchaseEdit('1/5/2025');assert.equal(at(9).toISOString().slice(0,10),'2025-05-0
 purchaseEdit(new Date('2025-05-19T12:00:00Z'),'45796');assert.equal(at(9).toISOString().slice(0,10),'2025-05-19','Conserver la vraie date lue dans la cellule même si e.value est un numéro de série');
 const modifiedBefore=at(11).toISOString();purchaseEdit('31/02/2025');assert.equal(h.cells[summaryRow-1][2],'31/02/2025','Une saisie non reconnue ne doit plus être effacée');assert.equal(at(11).toISOString(),modifiedBefore,'Ne pas annoncer une modification enregistrée pour une date invalide');assert.equal(h.infoSheet.getRange(2,5).getValues()[0][0],'2025-05-19');
 purchaseEdit('');assert.equal(at(9),'','Un effacement volontaire reste possible');
+const sortFunction=h.context.trackingTrySort;let sortEvents=0;h.context.trackingTrySort=()=>sortEvents++;
+purchaseEdit('20/08/2025');assert.equal(sortEvents,1,'Valider une date dans le bandeau déclenche le tri');
+purchaseEdit('31/02/2025');assert.equal(sortEvents,1,'Une date invalide ne déplace aucun tableau');h.context.trackingTrySort=sortFunction;
 console.log('OK : dates françaises courtes, objets Date et numéros Sheets conservés ; date invalide laissée visible et effacement volontaire distinct.');
+
+// Le tri manipule les segments complets, jamais des copies de valeurs.
+{
+ const t=harness().context;
+ const original=[{name:'Recent',infoId:'recent:1',date:'2026-11-28',size:6},{name:'Sans date',infoId:'sans:1',date:'',size:4},{name:'Ancien',infoId:'ancien:1',date:'2025-05-19',size:5},{name:'Meme jour',infoId:'meme:1',date:'2025-05-19',size:4},{name:'Autre inconnu',infoId:'autre:1',date:'',size:4}];
+ const native=original.flatMap((b,i)=>Array.from({length:b.size},(_,j)=>({owner:b.infoId,index:j,note:'note-'+i+'-'+j,formula:j===2?'=SUM(F1:F2)':'',merged:j===b.size-2,validation:j===b.size-2?'categorie':null,hidden:'date-'+i})));
+ const identities=native.slice();let moves=0;
+ function list(){let row=2;return original.map(b=>{const first=native.findIndex(x=>x.owner===b.infoId);return{...b,start:first+2,end:first+2+b.size-3};}).sort((a,b)=>a.start-b.start);}
+ const sheet={getLastRow:()=>native.length+1,getMaxRows:()=>1000,getRange:(row,col,height=1)=>({row,col,height,getValues:()=>Array.from({length:height},()=>[''])}),moveRows(range,to){moves++;const data=native.splice(range.row-2,range.height);native.splice(to-2,0,...data);}};
+ const book={getSheetByName:name=>name==='Feuille 1'?sheet:null};
+ t.trackingBlocks=()=>list();t.readBilanInfos=()=>new Map(original.map(b=>[b.infoId,{values:['','','','',b.date]}]));
+ assert.equal(t.trackingSortByPurchase(book),2);
+ assert.deepEqual(list().map(b=>b.infoId),['ancien:1','meme:1','recent:1','sans:1','autre:1']);
+ assert.equal(t.trackingSortByPurchase(book),0,'Un classeur ordonne ne subit aucun mouvement supplementaire');
+ assert.equal(moves,2);assert.equal(new Set(native).size,identities.length);
+ for(const row of identities)assert.ok(native.includes(row),'Chaque ligne garde ses notes, formule, fusion, validation et colonnes masquees');
+ original.find(b=>b.infoId==='ancien:1').date='2027-01-01';t.trackingSortByPurchase(book);
+ assert.deepEqual(list().map(b=>b.infoId),['meme:1','recent:1','ancien:1','sans:1','autre:1'],'Une date corrigee peut faire descendre une fiche');
+ original.find(b=>b.infoId==='ancien:1').name='Recent';original.find(b=>b.infoId==='ancien:1').date='2024-01-01';
+ const before=native.slice();assert.throws(()=>t.trackingSortByPurchase(book),/même nom/);assert.deepEqual(native,before,'Ne pas inverser des homonymes et leurs identifiants');
+}
+console.log('OK : tri stable par achat, fiches sans date en bas et deplacement des blocs entiers sans perte.');

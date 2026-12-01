@@ -39,6 +39,50 @@ function trackingInfoSheet(book) {
   sheet.getRange(1, 8).setValue('Premier envoi');
   return sheet;
 }
+// Déplacer les lignes entières conserve les notes, les formules et les fusions du tableau.
+// Les fiches sans date restent après les achats datés, dans leur ordre actuel.
+function trackingSortByPurchase(book) {
+  const sheet = book.getSheetByName(SHEET_NAME), blocks = trackingBlocks(sheet);
+  if (blocks.length < 2) return 0;
+  const infos = readBilanInfos(book), last = sheet.getLastRow();
+  const nativeDates = sheet.getRange(1, 9, last, 1).getValues();
+  const segments = blocks.map((block, index) => ({
+    ...block, size: (blocks[index + 1]?.start || Math.min(sheet.getMaxRows() + 1, block.end + 3)) - block.start,
+    date: infos.has(block.infoId) ? trackingDate(infos.get(block.infoId).values[4]) : trackingDate(nativeDates[block.start]?.[0]),
+    order: index
+  }));
+  const wanted = segments.slice().sort((a,b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99') || a.order-b.order);
+  // Les identifiants des homonymes dépendent de leur ordre : ne jamais les inverser.
+  const occurrences = {};
+  for (const block of wanted) {
+    const key = CoutureBilan.normalize(block.name), previous = occurrences[key];
+    if (previous !== undefined && previous > block.order) throw new Error('Deux créations portent le même nom. Donne-leur des noms distincts pour permettre le tri.');
+    occurrences[key] = block.order;
+  }
+  if (wanted.every((block,i) => block === segments[i])) return 0;
+  const bilan = book.getSheetByName('Bilan couture'), anchor = bilan?.getRange(8,1);
+  const formula = anchor?.getFormula?.();
+  // Les références ouvertes doivent rester ancrées quand Google déplace les premières lignes.
+  if (formula) {
+    const fixed = formula.replace(/'Feuille 1'!([A-G])\d+:\1/g, (_,col) => 'INDIRECT("\'Feuille 1\'!'+col+'2:'+col+'")');
+    if (fixed !== formula) anchor.setFormula(fixed);
+  }
+  let destination = segments[0].start, moves = 0;
+  for (let i=0;i<wanted.length;i++) {
+    const index = segments.indexOf(wanted[i]);
+    const source = destination + segments.slice(i,index).reduce((sum,block) => sum+block.size,0);
+    if (index !== i) {
+      sheet.moveRows(sheet.getRange(source,1,wanted[i].size,1),destination);
+      segments.splice(index,1);segments.splice(i,0,wanted[i]);moves++;
+    }
+    destination += wanted[i].size;
+  }
+  return moves;
+}
+function trackingTrySort(book) {
+  try { return trackingSortByPurchase(book); }
+  catch(error) { console.error('Tri des achats : '+error.message);book.toast?.('La date est enregistrée, mais le tri reste à reprendre : '+error.message,'Ordre des achats',10);return 0; }
+}
 function trackingWriteInfo(book, block, fields, at, created) {
   const infos = readBilanInfos(book), old = infos.get(block.infoId);
   const sheet = trackingInfoSheet(book), row = old ? old.row : sheet.getLastRow() + 1;
@@ -130,6 +174,7 @@ function trackBilanCorrection(book, id, category, date, now) {
   if (!block) return;
   const old = trackingFields(sheet, block), info = readBilanInfos(book).get(id);
   trackingWriteBlock(sheet, block, { category, date, created: trackingISO(info?.values[7]) || trackingISO(old[2]), modified: now });
+  trackingTrySort(book);
 }
 // Déclencheur simple dans le projet lié au classeur : changements manuels, collages compris.
 // Les écritures du script ne relancent pas onEdit. Aucun appel réseau ni nouveau droit Google.
@@ -139,7 +184,7 @@ function onEdit(e) {
   const lock = LockService.getDocumentLock();
   if (!lock.tryLock(15000)) throw new Error('Une autre modification est en cours : réessaie.');
   try {
-    const now = new Date().toISOString();
+    const now = new Date().toISOString();let purchaseChanged=false;
     const firstColumn=e.range.getColumn?.()||0,lastColumn=e.range.getLastColumn?.()||0;
     const touches=column=>firstColumn>0&&firstColumn<=column&&lastColumn>=column;
     if (name === SHEET_NAME) {
@@ -162,6 +207,7 @@ function onEdit(e) {
         const modified = modificationEdited ? trackingEditedStamp(summary[6]) : now;
         trackingWriteInfo(e.source, block, { category, date, ...(creationEdited?{createdOverride:created}:{}) }, modified, created);
         trackingWriteBlock(sheet, block, { category, date, created, modified });
+        if(purchaseEdited || touches(9))purchaseChanged=true;
       }
       trackingPositionCharts(e.source);
     } else if (name === BILAN_INFO_SHEET && e.range.getLastRow() > 1 && firstColumn <= 8 && lastColumn >= 3) {
@@ -177,7 +223,9 @@ function onEdit(e) {
         sheet.getRange(info.row,8).setNumberFormat('@').setValue(created);
         const sourceSheet=e.source.getSheetByName(SHEET_NAME),block=trackingBlocks(sourceSheet).find(b=>b.infoId===id);
         if(block)trackingWriteBlock(sourceSheet,block,{category:metadata[0],date:trackingDate(metadata[2]),created,modified});
+        if(touches(5))purchaseChanged=true;
       }
     }
+    if(purchaseChanged){trackingTrySort(e.source);trackingPositionCharts(e.source);}
   } finally { lock.releaseLock(); }
 }

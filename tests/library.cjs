@@ -7,11 +7,11 @@ class Element {
  const ids={};for(const match of fs.readFileSync('index.html','utf8').matchAll(/id="([^"]+)"/g))ids[match[1]]=new Element();
  const find=(el,id)=>el.id===id?el:el.children.map(child=>find(child,id)).find(Boolean);
  const get=id=>ids[id]||Object.values(ids).map(el=>find(el,id)).find(Boolean);
- const storage=new Map();let connected=true,writes=0,fail=false,pending,release;
+ const storage=new Map();let connected=true,writes=0,fail=false,readFail=false,pending,release;
  const outfits=[{id:'outfit-1',version:'v1',name:'Robe',total:'90,38',rows:[{row:2,values:['Burlington','0007','150','250','90,38','9,99'],note:'À conserver',formulaColumns:[]}]}];
  const report={ok:true,syncedAt:'2026-11-28T09:00:00Z',records:[{id:'robe:1',name:'Robe',amount:'90,38',category:'Vêtements',metadataVersion:'["Vêtements","Inconnu",""]'}]};
  let payload;
- const ctx=vm.createContext({console,Date,Map,Set,Promise,Intl,crypto:{randomUUID:()=> '12345678-1234-1234-1234-123456789012'},document:{getElementById:get,createElement:()=>new Element(),createElementNS:()=>new Element()},window:{dispatchEvent(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},CoutureHistory:{isConnected:()=>connected,readOutfits:async()=>{if(fail)throw Error('réseau');if(pending)await pending;return{outfits:JSON.parse(JSON.stringify(outfits))};},readBilan:async()=>JSON.parse(JSON.stringify(report)),editOutfit:async p=>{writes++;payload=p;if(fail)throw Error('réseau');outfits[0].rows[0].values=p.items[0].values;outfits[0].version='v2';return{ok:true};}}});
+ const ctx=vm.createContext({console,Date,Map,Set,Promise,Intl,crypto:{randomUUID:()=> '12345678-1234-1234-1234-123456789012'},document:{getElementById:get,createElement:()=>new Element(),createElementNS:()=>new Element()},window:{dispatchEvent(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},CoutureHistory:{isConnected:()=>connected,readOutfits:async()=>{if(fail||readFail)throw Error('réseau');if(pending)await pending;return{outfits:JSON.parse(JSON.stringify(outfits))};},readBilan:async()=>JSON.parse(JSON.stringify(report)),editOutfit:async p=>{writes++;payload=p;if(fail)throw Error('réseau');outfits[0].rows[0].values=p.items[0].values;outfits[0].version='v2';return{ok:true};}}});
  for(const name of ['parser','history-core','bilan-core','bilan-charts','library-core','library'])vm.runInContext(fs.readFileSync('assets/js/'+name+'.js','utf8'),ctx);
  ctx.AtelierLibrary.open(true);await new Promise(setImmediate);
  assert.equal(ids.outfitList.children.length,1);const acc=ids.outfitList.children[0];acc.open=true;acc.events.toggle();
@@ -21,6 +21,20 @@ class Element {
  fail=true;await get('outfitSave-robe:1').click();assert.match(ids.libraryStatus.textContent,/non confirmé/);assert.ok(JSON.parse(storage.get('couture:library-drafts:v1'))['robe:1']);
  fail=false;await get('outfitSave-robe:1').click();assert.equal(writes,2);assert.equal(payload.items[0].values[0],'Burlington corrigé');assert.equal(payload.items[0].values[1],'0007');assert.equal(payload.items[0].note,'À conserver');assert.equal(payload.targetVersion,'v1');assert.deepEqual(JSON.parse(storage.get('couture:library-drafts:v1')),{});assert.match(ids.libraryStatus.textContent,/enregistrées dans Sheets/);
  const joined=ctx.AtelierLibraryCore.join(outfits,report.records)[0],draft=ctx.AtelierLibraryCore.draft(joined);draft.items[0].values[4]='100';assert.equal(ctx.AtelierLibraryCore.total(joined,draft),10000);
+ const same=ctx.AtelierLibraryCore.draft(joined);same.items[0].row=999;same.items[0].values[2]='150.00';
+ assert.equal(ctx.AtelierLibraryCore.matchesSaved(joined,same),true,'Un déplacement et un format numérique différent ne créent pas de faux brouillon');
+ same.items[0].note='Correction non envoyée';assert.equal(ctx.AtelierLibraryCore.matchesSaved(joined,same),false,'Une vraie correction reste en brouillon');
+ const old=ctx.AtelierLibraryCore.draft(joined);storage.set('couture:library-drafts:v1',JSON.stringify({'robe:1':old}));
+ vm.runInContext(fs.readFileSync('assets/js/library.js','utf8'),ctx);ctx.AtelierLibrary.open(true);await new Promise(setImmediate);
+ assert.deepEqual(JSON.parse(storage.get('couture:library-drafts:v1')),{},'Nettoyer les anciens brouillons identiques à Sheets après une lecture authentifiée');
+ assert.equal(get('outfitDirty-robe:1').hidden,true);
+
+ const again=ids.outfitList.children[0];again.open=true;again.events.toggle();
+ const changedName=again.children[1].children[2].children[0].children[1].children[0].children[0].children[0];changedName.value='Burlington final';changedName.events.input();
+ readFail=true;await get('outfitSave-robe:1').click();
+ assert.match(get('outfitDirty-robe:1').textContent,/Enregistr/,'Une ecriture confirmee suivie dune panne de lecture nest pas un brouillon');
+ assert.equal(get('outfitSave-robe:1').disabled,true,'Ne pas proposer un second envoi apres confirmation');
+ readFail=false;await ctx.AtelierLibrary.refresh();assert.equal(get('outfitDirty-robe:1').hidden,true);
  const item={values:['','','','1,5 m','','9,99']};ctx.AtelierLibraryCore.recalculate(item);assert.equal(item.values[4],'14.99');item.formulaColumns=[false,false,false,false,true];item.values[4]='calculé';ctx.AtelierLibraryCore.recalculate(item);assert.equal(item.values[4],'calculé');
  pending=new Promise(resolve=>release=resolve);const waiting=ctx.AtelierLibrary.refresh();connected=false;ctx.AtelierLibrary.disconnected();release();await waiting;assert.equal(ids.outfitList.children.length,0);assert.equal(storage.has('couture:library:v1'),false);
  console.log('OK : accordéons éditables, brouillon sans envoi, reprise après erreur, sauvegarde authentifiée, références intactes, calculs et déconnexion pendant lecture.');

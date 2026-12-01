@@ -103,6 +103,7 @@ function editOutfitResponse(data) {
     trackingWriteBlock(sheet, updated, { category: metadata[0], date: metadata[2], created, modified: at });
     trackingPositionCharts(book); SpreadsheetApp.flush();
     properties.setProperty(receiptKey, JSON.stringify({ hash: fingerprint, status: 'ok', savedAt: at }));
+    if(metaChanged && metadata[2] !== String(info?.values[4] || '')) trackingTrySort(book);
     return editOutfitOutput(at);
   } finally { lock.releaseLock(); }
 }

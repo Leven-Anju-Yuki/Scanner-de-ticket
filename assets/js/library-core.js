@@ -36,6 +36,18 @@ var AtelierLibraryCore = (function () {
       ...(changes.dates ? {dates:{...changes.dates},dateVersion:changes.dateVersion}:{}),
       patch: { ...changes.patch }, items: changes.items.map(({row, values, note}) => ({row, values: values.slice(), note})) };
   }
-  return { join, draft, total, recalculate, payload };
+  // Une date ou un montant peut revenir de Sheets avec un autre format d'affichage.
+  // Ne comparer que le contenu, sans dépendre des numéros de ligne après un tri.
+  function matchesSaved(outfit, changes) {
+    if (!changes || !Array.isArray(changes.items)) return false;
+    const saved=draft(outfit);
+    if (JSON.stringify(saved.patch)!==JSON.stringify(changes.patch)) return false;
+    if(changes.dates && Object.entries(changes.dates).some(([key,value]) => (value||'')!==(outfit.info?.[key]||'')))return false;
+    if(saved.items.length!==changes.items.length)return false;
+    const text=value=>String(value??'').trim();
+    const numeric=value=>{const s=text(value),n=Number(s.replace(',','.'));return s!==''&&Number.isFinite(n)?String(n):s;};
+    return changes.items.every((item,i)=>text(item.note)===text(saved.items[i].note)&&item.values.every((value,col)=>(col>=2?numeric(value):text(value))===(col>=2?numeric(saved.items[i].values[col]):text(saved.items[i].values[col]))));
+  }
+  return { join, draft, total, recalculate, payload, matchesSaved };
 })();
 if (typeof module !== 'undefined') module.exports = AtelierLibraryCore;

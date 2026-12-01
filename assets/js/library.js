@@ -1,6 +1,6 @@
 var AtelierLibrary = (function () {
   const $ = id => document.getElementById(id), cacheKey = 'couture:library:v1', draftKey = 'couture:library-drafts:v1';
-  let snapshot = null, drafts = {}, active = false, session = 0, loading = false;
+  let snapshot = null, drafts = {}, active = false, session = 0, loading = false, refreshTask = null;
   const openIds = new Set(), saving = new Set();
   const euro = cents => cents === null ? 'Prix à vérifier' : BilanCharts.euro(cents);
   function node(tag, value, cls) { const el = document.createElement(tag); if (value != null) el.textContent = value; if (cls) el.className = cls; return el; }
@@ -104,15 +104,18 @@ var AtelierLibrary = (function () {
       const accordion=node('details',null,'outfit-accordion');accordion.id='outfit-'+outfit.infoId;accordion.dataset.infoId=outfit.infoId;accordion.open=openIds.has(outfit.infoId);
       const summary=node('summary'),icon=node('span',outfit.category==='Matériel'?'✦':'✂','outfit-icon'),title=node('span',null,'outfit-title');
       title.append(node('strong',outfit.name),node('small',outfit.category+' · '+outfit.rows.length+' ligne'+(outfit.rows.length>1?'s':'')));
-      const badge=node('span','Brouillon','outfit-dirty');badge.id='outfitDirty-'+outfit.infoId;badge.hidden=!drafts[outfit.infoId];title.appendChild(badge);
+      const badge=node('span',drafts[outfit.infoId]?.confirmed?'Enregistré · lecture à actualiser':'Brouillon','outfit-dirty');badge.id='outfitDirty-'+outfit.infoId;badge.hidden=!drafts[outfit.infoId];title.appendChild(badge);
       const amount=node('span',euro(AtelierLibraryCore.total(outfit,drafts[outfit.infoId])),'outfit-amount');amount.id='outfitAmount-'+outfit.infoId;
       summary.append(icon,title,amount,node('span','⌄','outfit-chevron'));const host=node('div',null,'outfit-content');
       accordion.append(summary,host);accordion.addEventListener('toggle',()=>{if(accordion.open){openIds.add(outfit.infoId);if(!host.children.length)detail(outfit,host);}else openIds.delete(outfit.infoId);});
       if(accordion.open)detail(outfit,host);list.appendChild(accordion);
     });
   }
-  async function refresh(seed) {
-    if(loading)return;
+  function refresh(seed) {
+    if(refreshTask)return refreshTask;
+    refreshTask=load(seed).finally(()=>{refreshTask=null;});return refreshTask;
+  }
+  async function load(seed) {
     if(!CoutureHistory.isConnected()){status(snapshot?'Dernière copie locale affichée. Connecte-toi pour actualiser.':'Connecte-toi avec Google pour retrouver tes tenues privées.');return;}
     const epoch=session;loading=true;$('libraryReload').disabled=true;status('Ouverture de ton atelier…');
     try{
@@ -120,8 +123,9 @@ var AtelierLibrary = (function () {
       if(epoch!==session||!CoutureHistory.isConnected())return;
       if(!Array.isArray(history.outfits)||bilan.ok!==true||!Array.isArray(bilan.records))throw Error('Réponse inattendue du classeur.');
       snapshot={outfits:history.outfits,records:bilan.records,syncedAt:bilan.syncedAt};
-      for(const[id,draft]of Object.entries(drafts))if(draft.confirmed)delete drafts[id];saveDrafts();
-      const saved=store(cacheKey,snapshot);render();status(saved?'Tes tenues sont à jour. Ouvre un tableau pour le consulter ou le modifier.':'Tenues actualisées. La copie hors ligne n’a pas pu être conservée.');return true;
+      const saved=new Map(all().map(outfit=>[outfit.infoId,outfit]));
+      for(const[id,draft]of Object.entries(drafts))if(saved.has(id)&&(draft.confirmed||AtelierLibraryCore.matchesSaved(saved.get(id),draft)))delete drafts[id];saveDrafts();
+      const stored=store(cacheKey,snapshot);render();status(stored?'Tes tenues sont à jour. Ouvre un tableau pour le consulter ou le modifier.':'Tenues actualisées. La copie hors ligne n’a pas pu être conservée.');return true;
     }catch(error){if(epoch===session)status('Actualisation non confirmée : '+error.message+(snapshot?' La dernière copie reste disponible.':''));return false;}
     finally{loading=false;$('libraryReload').disabled=false;}
   }
@@ -136,6 +140,9 @@ var AtelierLibrary = (function () {
       if(epoch!==session||!CoutureHistory.isConnected())return;
       if(result.ok!==true)throw Error('Le serveur n’a pas confirmé la modification.');
       changes.confirmed=true;saveDrafts();
+      // Une lecture démarrée avant l'enregistrement peut encore contenir l'ancienne fiche.
+      if(refreshTask)await refreshTask;
+      if(epoch!==session||!CoutureHistory.isConnected())return;
       const refreshed=await refresh();
       status('Modifications de « '+outfit.name+' » enregistrées dans Sheets.'+(refreshed?'':' La lecture à jour est indisponible : actualise avant de poursuivre.'));
       if(typeof CoutureDashboard!=='undefined')CoutureDashboard.afterSave();
