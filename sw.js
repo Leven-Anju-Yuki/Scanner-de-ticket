@@ -1,20 +1,20 @@
-const CACHE_NAME = "tissu-planner-v37";
-const APP_RELEASE = "20261201-3";
+const CACHE_NAME = "tissu-planner-v38";
+const APP_RELEASE = "20261201-4";
 const FILES_TO_CACHE = [
  "./assets/image/fond-atelier-couture.jpg",
- "./assets/js/creation-photos.js?v=20261201-3",
- "./assets/js/product-names.js?v=20261201-3",
- "./assets/css/atelier.css?v=20261201-3", "./assets/js/library-core.js?v=20261201-3",
- "./assets/js/library.js?v=20261201-3", "./assets/js/router.js?v=20261201-3",
- "./assets/css/bilan.css?v=20261201-3",
- "./assets/js/bilan-core.js?v=20261201-3", "./assets/js/bilan-charts.js?v=20261201-3",
- "./assets/js/bilan-export.js?v=20261201-3", "./assets/js/bilan.js?v=20261201-3",
- "./", "./index.html", "./manifest.json?v=20261201-3", "./assets/css/style.css?v=20261201-3",
- "./assets/js/ocr.js?v=20261201-3", "./assets/js/parser.js?v=20261201-3", "./assets/js/form.js?v=20261201-3",
- "./assets/js/install.js?v=20261201-3", "./assets/js/history.js?v=20261201-3", "./assets/js/history-core.js?v=20261201-3",
- "./assets/js/draft.js?v=20261201-3", "./assets/js/orientation.js?v=20261201-3",
- "./assets/image/favicon_pref_2_v2.png?v=20261201-3", "./assets/image/favicon_pref_v2.png",
- "./assets/image/install-pref-v2-192.png", "./assets/image/install-pref-v2-512.png"
+ "./assets/js/creation-photos.js?v=20261201-4",
+ "./assets/js/product-names.js?v=20261201-4",
+ "./assets/css/atelier.css?v=20261201-4", "./assets/js/library-core.js?v=20261201-4",
+ "./assets/js/library.js?v=20261201-4", "./assets/js/router.js?v=20261201-4",
+ "./assets/css/bilan.css?v=20261201-4",
+ "./assets/js/bilan-core.js?v=20261201-4", "./assets/js/bilan-charts.js?v=20261201-4",
+ "./assets/js/bilan-export.js?v=20261201-4", "./assets/js/bilan.js?v=20261201-4",
+ "./", "./index.html", "./manifest.json?v=20261201-4", "./assets/css/style.css?v=20261201-4",
+ "./assets/js/ocr.js?v=20261201-4", "./assets/js/parser.js?v=20261201-4", "./assets/js/form.js?v=20261201-4",
+ "./assets/js/install.js?v=20261201-4", "./assets/js/history.js?v=20261201-4", "./assets/js/history-core.js?v=20261201-4",
+ "./assets/js/draft.js?v=20261201-4", "./assets/js/orientation.js?v=20261201-4",
+ "./assets/image/favicon_pref_2_v3.png?v=20261201-4", "./assets/image/favicon_pref_v3.png",
+ "./assets/image/install-pref-v3-192.png", "./assets/image/install-pref-v3-512.png"
 ];
 self.addEventListener("install", event => {
  // Télécharger les vrais fichiers neufs avant de remplacer le worker, même si
