@@ -144,9 +144,18 @@ var AtelierLibrary = (function () {
       if(refreshTask)await refreshTask;
       if(epoch!==session||!CoutureHistory.isConnected())return;
       const refreshed=await refresh();
-      status('Modifications de « '+outfit.name+' » enregistrées dans Sheets.'+(refreshed?'':' La lecture à jour est indisponible : actualise avant de poursuivre.'));
+      status((result.warning||'Modifications de « '+outfit.name+' » enregistrées dans Sheets.')+(refreshed?'':' La lecture à jour est indisponible : actualise avant de poursuivre.'));
       if(typeof CoutureDashboard!=='undefined')CoutureDashboard.afterSave();
-    }catch(error){if(epoch===session)status('Enregistrement non confirmé : '+error.message+' Ton brouillon est conservé.');}
+    }catch(error){
+      if(epoch===session&&CoutureHistory.isConnected()){
+        const refreshed=await refresh(undefined,true);
+        if(epoch!==session||!CoutureHistory.isConnected())return;
+        if(refreshed&&!drafts[outfit.infoId]){
+          status('Les modifications de « '+outfit.name+' » ont été retrouvées et vérifiées dans Sheets. Le brouillon a été retiré.');
+          if(typeof CoutureDashboard!=='undefined')CoutureDashboard.afterSave();
+        }else status('Enregistrement non confirmé : '+error.message+' Ton brouillon est conservé.');
+      }
+    }
     finally{saving.delete(outfit.infoId);if(epoch===session)render();signal();}
   }
   function connected(seed){$('atelierConnect').hidden=true;$('atelierDisconnect').hidden=false;$('libraryConnect').hidden=true;if(active)refresh(seed);}

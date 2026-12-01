@@ -7,11 +7,11 @@ class Element {
  const ids={};for(const match of fs.readFileSync('index.html','utf8').matchAll(/id="([^"]+)"/g))ids[match[1]]=new Element();
  const find=(el,id)=>el.id===id?el:el.children.map(child=>find(child,id)).find(Boolean);
  const get=id=>ids[id]||Object.values(ids).map(el=>find(el,id)).find(Boolean);
- const storage=new Map();let connected=true,writes=0,fail=false,readFail=false,pending,release;
+ const storage=new Map();let connected=true,writes=0,fail=false,readFail=false,lostReply=false,pending,release;
  const outfits=[{id:'outfit-1',version:'v1',name:'Robe',total:'90,38',rows:[{row:2,values:['Burlington','0007','150','250','90,38','9,99'],note:'À conserver',formulaColumns:[]}]}];
  const report={ok:true,syncedAt:'2026-11-28T09:00:00Z',records:[{id:'robe:1',name:'Robe',amount:'90,38',category:'Vêtements',metadataVersion:'["Vêtements","Inconnu",""]'}]};
  let payload;
- const ctx=vm.createContext({console,Date,Map,Set,Promise,Intl,crypto:{randomUUID:()=> '12345678-1234-1234-1234-123456789012'},document:{getElementById:get,createElement:()=>new Element(),createElementNS:()=>new Element()},window:{dispatchEvent(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},CoutureHistory:{isConnected:()=>connected,readOutfits:async()=>{if(fail||readFail)throw Error('réseau');if(pending)await pending;return{outfits:JSON.parse(JSON.stringify(outfits))};},readBilan:async()=>JSON.parse(JSON.stringify(report)),editOutfit:async p=>{writes++;payload=p;if(fail)throw Error('réseau');outfits[0].rows[0].values=p.items[0].values;outfits[0].version='v2';return{ok:true};}}});
+ const ctx=vm.createContext({console,Date,Map,Set,Promise,Intl,crypto:{randomUUID:()=> '12345678-1234-1234-1234-123456789012'},document:{getElementById:get,createElement:()=>new Element(),createElementNS:()=>new Element()},window:{dispatchEvent(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},CoutureHistory:{isConnected:()=>connected,readOutfits:async()=>{if(fail||readFail)throw Error('réseau');if(pending)await pending;return{outfits:JSON.parse(JSON.stringify(outfits))};},readBilan:async()=>JSON.parse(JSON.stringify(report)),editOutfit:async p=>{writes++;payload=p;if(fail)throw Error('réseau');outfits[0].rows[0].values=p.items[0].values;outfits[0].version='v2';if(lostReply)throw Error('reponse perdue apres ecriture');return{ok:true};}}});
  for(const name of ['parser','history-core','bilan-core','bilan-charts','library-core','library'])vm.runInContext(fs.readFileSync('assets/js/'+name+'.js','utf8'),ctx);
  ctx.AtelierLibrary.open(true);await new Promise(setImmediate);
  assert.equal(ids.outfitList.children.length,1);const acc=ids.outfitList.children[0];acc.open=true;acc.events.toggle();
@@ -37,6 +37,8 @@ class Element {
  readFail=false;await ctx.AtelierLibrary.refresh();assert.equal(get('outfitDirty-robe:1').hidden,true);
  const item={values:['','','','1,5 m','','9,99']};ctx.AtelierLibraryCore.recalculate(item);assert.equal(item.values[4],'14.99');item.formulaColumns=[false,false,false,false,true];item.values[4]='calculé';ctx.AtelierLibraryCore.recalculate(item);assert.equal(item.values[4],'calculé');
 
+
+ const currentAcc=ids.outfitList.children[0];currentAcc.open=true;currentAcc.events.toggle();const recoveryInput=currentAcc.children[1].children[2].children[0].children[1].children[0].children[0].children[0];recoveryInput.value='Tissu deja enregistre';recoveryInput.events.input();lostReply=true;await get('outfitSave-robe:1').click();lostReply=false;assert.equal(get('outfitDirty-robe:1').hidden,true,'Une reponse perdue apres ecriture est confirmee par relecture');assert.match(ids.libraryStatus.textContent,/retrouv/);
  ctx.AtelierLibrary.open(false);let readsBefore=0;const realRead=ctx.CoutureHistory.readOutfits;ctx.CoutureHistory.readOutfits=async()=>{readsBefore++;return realRead();};
  await ctx.AtelierLibrary.afterSave();assert.equal(readsBefore,1,'Relire les tenues meme lorsque le scanner est affiche');
  pending=new Promise(resolve=>release=resolve);const early=ctx.AtelierLibrary.refresh();await new Promise(setImmediate);const beforeQueued=readsBefore;const queued=ctx.AtelierLibrary.afterSave();pending=null;release();await early;await queued;assert.equal(readsBefore,beforeQueued+1,'Une sauvegarde pendant une lecture provoque une nouvelle lecture apres celle deja en cours');

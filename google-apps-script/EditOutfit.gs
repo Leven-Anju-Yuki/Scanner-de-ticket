@@ -19,6 +19,7 @@ function editOutfitResponse(data) {
       const receipt = JSON.parse(saved);
       if (receipt.hash !== fingerprint) throw new Error('Identifiant déjà utilisé pour une autre modification.');
       if (receipt.status === 'ok') return editOutfitOutput(receipt.savedAt);
+      if (receipt.status === 'stored') return editOutfitOutput(receipt.savedAt,editOutfitFinishingWarning());
       throw new Error('Modification précédente non confirmée : actualise la fiche avant de réessayer.');
     }
     const book = SpreadsheetApp.openById(SHEET_ID), sheet = book.getSheetByName(SHEET_NAME);
@@ -100,13 +101,29 @@ function editOutfitResponse(data) {
     }
     const at = Object.prototype.hasOwnProperty.call(dates,'modifiedAt') ? dates.modifiedAt : new Date().toISOString(), updated = { ...tracked, end };
     trackingWriteInfo(book, updated, { category: metadata[0], materialType: metadata[1], date: metadata[2], ...(Object.prototype.hasOwnProperty.call(dates,'createdAt')?{createdOverride:created}:{}) }, at, created);
-    trackingWriteBlock(sheet, updated, { category: metadata[0], date: metadata[2], created, modified: at });
-    trackingPositionCharts(book); SpreadsheetApp.flush();
-    properties.setProperty(receiptKey, JSON.stringify({ hash: fingerprint, status: 'ok', savedAt: at }));
-    if(metaChanged && metadata[2] !== String(info?.values[4] || '')) trackingTrySort(book);
-    return editOutfitOutput(at);
+    SpreadsheetApp.flush();
+    // Confirmer les données réellement relues avant les opérations de présentation.
+    const same=(actual,expected)=>String(actual??'')===String(expected??'') || (typeof expected==='string'&&expected.startsWith("'")&&String(actual)===expected.slice(1));
+    for(const change of changes)if(!same(sheet.getRange(change.row,change.col).getValues()[0][0],change.value))throw new Error('Une cellule modifiée ne peut pas être confirmée. Actualise la fiche.');
+    if(newRows.length){const actual=sheet.getRange(block.end,1,newRows.length,7).getValues();if(newRows.some((row,i)=>row.some((value,j)=>!same(actual[i][j],value))))throw new Error('Les nouveaux articles ne peuvent pas être confirmés. Actualise la fiche.');}
+    const savedInfo=readBilanInfos(book).get(data.infoId);
+    if(!savedInfo||JSON.stringify(savedInfo.values.slice(2,5))!==JSON.stringify(metadata)||trackingISO(savedInfo.values[7])!==created||trackingISO(savedInfo.values[5])!==at)throw new Error('Les informations enregistrées ne peuvent pas être confirmées. Actualise la fiche.');
+    const savedTotal=CoutureBilan.money(totalCell.getDisplayValue());
+    if(savedTotal===null||(!formula&&savedTotal!==oldTotal+delta))throw new Error('Le total enregistré ne peut pas être confirmé. Actualise la fiche.');
+    properties.setProperty(receiptKey, JSON.stringify({ hash: fingerprint, status: 'stored', savedAt: at }));
+    try {
+      trackingWriteBlock(sheet, updated, { category: metadata[0], date: metadata[2], created, modified: at });
+      if(metaChanged && metadata[2] !== String(currentMeta[2] || '')) trackingTrySort(book);
+      trackingPositionCharts(book); SpreadsheetApp.flush();
+      properties.setProperty(receiptKey, JSON.stringify({ hash: fingerprint, status: 'ok', savedAt: at }));
+      return editOutfitOutput(at);
+    } catch(error) {
+      console.error('Finition après modification confirmée : '+error.message);
+      return editOutfitOutput(at,editOutfitFinishingWarning());
+    }
   } finally { lock.releaseLock(); }
 }
-function editOutfitOutput(savedAt) {
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, savedAt })).setMimeType(ContentService.MimeType.JSON);
+function editOutfitFinishingWarning(){return 'Tes modifications sont enregistrées et vérifiées dans Sheets. La mise en forme ou le suivi du tableau reste à terminer. Ne renvoie pas les articles.';}
+function editOutfitOutput(savedAt, warning) {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, savedAt, ...(warning?{warning}:{}) })).setMimeType(ContentService.MimeType.JSON);
 }
