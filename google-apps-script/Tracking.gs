@@ -69,6 +69,14 @@ function trackingSortByPurchase(book) {
   }
   let destination = segments[0].start, moves = 0;
   for (let i=0;i<wanted.length;i++) {
+    const later = wanted.indexOf(segments[i]);
+    // Une seule date retardée : faire descendre sa fiche en un mouvement,
+    // plutôt que faire remonter tous les tableaux qui la suivent.
+    if(later>i && segments.slice(i+1,later+1).every((block,k)=>block===wanted[i+k])) {
+      const current=segments[i], after=destination+segments.slice(i,later+1).reduce((sum,block)=>sum+block.size,0);
+      sheet.moveRows(sheet.getRange(destination,1,current.size,1),after);
+      segments.splice(i,1);segments.splice(later,0,current);moves++;
+    }
     const index = segments.indexOf(wanted[i]);
     const source = destination + segments.slice(i,index).reduce((sum,block) => sum+block.size,0);
     if (index !== i) {

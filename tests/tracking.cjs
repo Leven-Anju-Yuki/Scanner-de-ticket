@@ -53,7 +53,7 @@ console.log('OK : dates françaises courtes, objets Date et numéros Sheets cons
  const native=original.flatMap((b,i)=>Array.from({length:b.size},(_,j)=>({owner:b.infoId,index:j,note:'note-'+i+'-'+j,formula:j===2?'=SUM(F1:F2)':'',merged:j===b.size-2,validation:j===b.size-2?'categorie':null,hidden:'date-'+i})));
  const identities=native.slice();let moves=0;
  function list(){let row=2;return original.map(b=>{const first=native.findIndex(x=>x.owner===b.infoId);return{...b,start:first+2,end:first+2+b.size-3};}).sort((a,b)=>a.start-b.start);}
- const sheet={getLastRow:()=>native.length+1,getMaxRows:()=>1000,getRange:(row,col,height=1)=>({row,col,height,getValues:()=>Array.from({length:height},()=>[''])}),moveRows(range,to){moves++;const data=native.splice(range.row-2,range.height);native.splice(to-2,0,...data);}};
+ const sheet={getLastRow:()=>native.length+1,getMaxRows:()=>1000,getRange:(row,col,height=1)=>({row,col,height,getValues:()=>Array.from({length:height},()=>[''])}),moveRows(range,to){moves++;const data=native.splice(range.row-2,range.height);native.splice(to-2-(to>range.row?range.height:0),0,...data);}};
  const book={getSheetByName:name=>name==='Feuille 1'?sheet:null};
  t.trackingBlocks=()=>list();t.readBilanInfos=()=>new Map(original.map(b=>[b.infoId,{values:['','','','',b.date]}]));
  assert.equal(t.trackingSortByPurchase(book),2);
@@ -61,7 +61,7 @@ console.log('OK : dates françaises courtes, objets Date et numéros Sheets cons
  assert.equal(t.trackingSortByPurchase(book),0,'Un classeur ordonne ne subit aucun mouvement supplementaire');
  assert.equal(moves,2);assert.equal(new Set(native).size,identities.length);
  for(const row of identities)assert.ok(native.includes(row),'Chaque ligne garde ses notes, formule, fusion, validation et colonnes masquees');
- original.find(b=>b.infoId==='ancien:1').date='2027-01-01';t.trackingSortByPurchase(book);
+ original.find(b=>b.infoId==='ancien:1').date='2027-01-01';assert.equal(t.trackingSortByPurchase(book),1,'Faire descendre une fiche en un seul déplacement');
  assert.deepEqual(list().map(b=>b.infoId),['meme:1','recent:1','ancien:1','sans:1','autre:1'],'Une date corrigee peut faire descendre une fiche');
  original.find(b=>b.infoId==='ancien:1').name='Recent';original.find(b=>b.infoId==='ancien:1').date='2024-01-01';
  const before=native.slice();assert.throws(()=>t.trackingSortByPurchase(book),/même nom/);assert.deepEqual(native,before,'Ne pas inverser des homonymes et leurs identifiants');
