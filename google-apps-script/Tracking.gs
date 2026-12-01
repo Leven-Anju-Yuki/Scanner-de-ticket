@@ -64,7 +64,7 @@ function trackingSortByPurchase(book) {
   const formula = anchor?.getFormula?.();
   // Les références ouvertes doivent rester ancrées quand Google déplace les premières lignes.
   if (formula) {
-    const fixed = formula.replace(/'Feuille 1'!([A-G])\d+:\1/g, (_,col) => 'INDIRECT("\'Feuille 1\'!'+col+'2:'+col+'")');
+    const fixed = formula.replace(/"(?:[^"]|"")*"|'Feuille 1'!([A-G])\d+:\1/g, (match,col) => col ? 'INDIRECT("\'Feuille 1\'!'+col+'2:'+col+'")' : match);
     if (fixed !== formula) anchor.setFormula(fixed);
   }
   let destination = segments[0].start, moves = 0;
