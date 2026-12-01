@@ -90,3 +90,39 @@
  .atelier-app .duplicate-suggestions,.atelier-app .bilan-warnings{background:#3b242d;color:#f0d8dd;border-color:#a35b6b}.atelier-app .duplicate-suggestions button{background:#512a38;color:#fff;border-color:#a35b6b}
  .atelier-app :is(input,textarea)::placeholder{color:#a995b9;opacity:1}.atelier-app #ocrText{color:#e3d3f4}.atelier-app .photo-actions label{background:#302438;color:#ece4fa}
 }
+
+/* Le tissu encadre le carnet ; les cellules conservent un fond uni. */
+@media screen {
+ .atelier-app{background:#100d13 url('../image/fond-atelier-couture.jpg') center top / cover fixed no-repeat;padding-top:36px}
+ .atelier-app .app-header{max-width:1160px;min-height:180px;padding:36px 40px;margin-bottom:26px;border-radius:26px 26px 8px 8px;background:linear-gradient(110deg,#130e19ed,#322038db);border:1px solid #795b88;box-shadow:0 12px 40px #0006;gap:26px}
+ .atelier-app .app-header:after{inset:10px;border-color:#967ca981;border-radius:18px 18px 4px 4px}
+ .atelier-app .app-header:before{content:'';position:absolute;left:40px;bottom:-1px;width:110px;height:3px;background:#a5374e;box-shadow:0 0 16px #a5374e60}
+ .atelier-app .app-header h1{font-size:clamp(34px,4vw,48px);line-height:1.2;color:#eee4ff;margin:8px 0 12px}
+ .atelier-app .app-header .eyebrow{font-size:11px;letter-spacing:.24em;color:#c6addd}.atelier-app .app-header p{font-size:15px;color:#cfbfda}
+ .atelier-app .brand-mark{width:112px;height:112px;flex-basis:112px;border-radius:50%;padding:5px;border:1px solid #ab8ec0;box-shadow:0 0 0 7px #b89ad210,0 8px 30px #0005}
+ .atelier-app .header-actions{position:relative;z-index:1}.atelier-app .header-actions button{background:#211529;border-color:#856196;font-size:13px}
+ .atelier-app .main-nav{max-width:760px;padding:7px;border-radius:9px 9px 18px 18px;background:#17111ef5;box-shadow:0 10px 24px #0005}.atelier-app .main-nav button{min-height:52px;border-radius:7px 7px 12px 12px}.atelier-app .main-nav button[aria-current=page]{background:linear-gradient(120deg,#4f2e60,#652d45);box-shadow:inset 0 -2px #ac7caa}
+ .atelier-app .library-view,.atelier-app .bilan-view{padding:28px;max-width:1200px;box-sizing:border-box;background:#15101aeF;border:1px solid #5a4167;border-radius:22px;box-shadow:0 12px 36px #0004}
+ .atelier-app .page-heading{padding:0 0 20px;margin-bottom:22px}.atelier-app .page-heading h2{color:#e6d6f7}.atelier-app .page-heading .eyebrow{color:#b79acb}.atelier-app .page-heading p{max-width:560px;color:#cbbbd7}
+ .atelier-app .library-overview{padding:0 4px}.atelier-app .privacy-label{color:#bdabca}.atelier-app .filters-row,.atelier-app .bilan-filters{background:#201628;border-color:#4f395c;border-radius:12px;padding:16px}
+ .outfit-accordion{border-radius:13px;border-color:#63456f;box-shadow:0 4px 15px #0003}.outfit-accordion>summary{background:linear-gradient(110deg,#25192e,#1b1422);border-left:3px solid #8e6ba3}.outfit-accordion[open]>summary{border-left-color:#ac455c;background:linear-gradient(110deg,#39233f,#23182d)}
+ .outfit-icon{background:#3a2545;border-radius:50%;color:#ceb5e1}.outfit-title strong{font-weight:600;letter-spacing:.015em}.outfit-amount{border:0;border-bottom:1px solid #8b5a85;border-radius:0;background:transparent;padding:5px 0 5px 10px}
+ .outfit-content{border-top:0;background:#19121f}.outfit-metadata{padding-top:24px}.creation-photo{border-radius:12px;background:#201628;border-color:#70507f}.outfit-table-scroll{border-color:#5a4167;border-radius:9px}
+ .atelier-app .outfit-table th{background:#34213e}.outfit-footer{background:linear-gradient(110deg,#34213e,#27192e);border-top:1px solid #795182;border-radius:0 0 10px 10px}
+ .atelier-app .bilan-panel{background:#211729;border-color:#63456f;border-radius:15px}.atelier-app .bilan-panel>h3{color:#e4d3f4}.atelier-app .bilan-card{background:#211729;border-color:#63456f;border-radius:13px}.atelier-app .bilan-card:first-child{background:linear-gradient(120deg,#442353,#672b40)}
+ .atelier-app .bilan-highlights{padding-bottom:20px}.atelier-app .bilan-highlights>div{border-left-color:#84556c}.atelier-app .bilan-highlights span{color:#c3adcF}
+ .atelier-app .tenue-container{background:#19121ff5;border-color:#6a4b78;border-radius:20px;padding:30px;box-shadow:0 12px 36px #0005}.atelier-app .scan-choice{background:linear-gradient(120deg,#302039,#211729);border-color:#9c7ab0;box-shadow:inset 0 0 0 5px #1c142080}.atelier-app .scan-choice:hover{border-color:#d1b4e8;background:#3a2545}
+ .atelier-app .tenue-title{border-radius:10px;background:#2c1c35;border-style:solid;border-left:3px solid #a5374e}.atelier-app .save-panel{background:#2c1c35;border:1px solid #6d4a7c;border-left:3px solid #a5374e}.atelier-app .primary-button,.atelier-app #sendToSheet{box-shadow:0 4px 14px #0003}
+ .atelier-app .atelier-empty{padding:44px 24px;background:radial-gradient(ellipse at 50% 0,#38223f,#1d1425);border-style:solid;border-color:#795b88}.atelier-app .atelier-empty h3{font-size:30px;color:#e3cff4}.atelier-app .empty-thread{filter:grayscale(1);opacity:.85}
+ .atelier-app .app-footer{padding:18px 22px;background:#15101aeb;border:1px solid #4f395c;border-radius:12px;color:#c3adcf}.atelier-app .app-version,.atelier-app .sync-label{color:#bcabc8}
+ @media(min-width:1500px){.atelier-app{padding-left:8vw;padding-right:8vw}}
+ @media(max-width:700px){
+  .atelier-app{padding:16px 10px 110px;background-attachment:scroll;background-size:auto 100vh;background-repeat:repeat-y}
+  .atelier-app .app-header{min-height:140px;padding:23px 18px;gap:17px;border-radius:20px 20px 7px 7px;margin-bottom:20px}.atelier-app .app-header h1{font-size:30px;margin:6px 0}.atelier-app .app-header .eyebrow{font-size:9px;letter-spacing:.14em}.atelier-app .brand-mark{width:72px;height:72px;flex-basis:72px}.atelier-app .app-header:before{left:28px;width:70px}.atelier-app .header-actions{flex-basis:100%;justify-content:flex-end;margin-top:3px}
+  .atelier-app .main-nav{border-radius:16px;box-shadow:0 4px 24px #0008}.atelier-app .main-nav button{min-height:50px;border-radius:10px;font-size:12px}
+  .atelier-app .library-view,.atelier-app .bilan-view{padding:20px 13px;border-radius:16px;background:#15101af5}.atelier-app .page-heading h2{font-size:32px}.atelier-app .page-heading{gap:10px}.atelier-app .page-heading p{font-size:14px}.atelier-app .page-heading>button{min-height:44px;font-size:12px}
+  .atelier-app .filters-row,.atelier-app .bilan-filters{padding:12px;gap:12px}.atelier-app .library-overview{gap:10px;flex-wrap:wrap}.atelier-app .outfit-accordion>summary{padding:17px 12px}.atelier-app .outfit-title strong{font-size:17px}.atelier-app .outfit-amount{font-size:18px;justify-self:start;padding:4px 0}.atelier-app .outfit-content{padding:0 10px 14px}.atelier-app .outfit-editor-actions button{font-size:13px}
+  .atelier-app .tenue-container{padding:20px 14px}.atelier-app .bilan-panel{padding:20px 15px}.atelier-app .app-footer{padding:16px;margin-top:20px}.atelier-app .bilan-card strong{font-size:24px}.atelier-app .bilan-highlights strong{font-size:13px}
+ }
+ @media(max-height:550px) and (orientation:landscape){.atelier-app{padding-top:14px}.atelier-app .app-header{min-height:90px;padding:17px 25px;gap:20px}.atelier-app .app-header h1{font-size:30px;margin:4px 0}.atelier-app .brand-mark{width:64px;height:64px;flex-basis:64px}.atelier-app .app-header .eyebrow{font-size:10px}.atelier-app .header-actions{flex-basis:auto}.atelier-app .main-nav{position:static;margin:0 auto 20px}}
+}
