@@ -33,6 +33,12 @@ async function main() {
   await context.sendToSheets();
   assert.equal(success, 1);
   assert.equal(elements.openSheet.hidden, false);
+  const refreshed=[];
+  context.CoutureDashboard={afterSave:async()=>{await Promise.resolve();refreshed.push('bilan');}};
+  context.AtelierLibrary={afterSave:async()=>{await Promise.resolve();refreshed.push('tenues');}};
+  context.CoutureHistory={prepare:()=>({}),afterSave:async()=>{await Promise.resolve();refreshed.push('historique');}};
+  await context.sendToSheets();assert.deepEqual(refreshed.sort(),['bilan','historique','tenues'],'Attendre la synchronisation des trois vues après confirmation de l’envoi');
+  delete context.CoutureDashboard;delete context.AtelierLibrary;delete context.CoutureHistory;
   assert.deepEqual(payload.rows[0], ['Tissu', '00123', '140', '150', '8.99', '5,99']);
   assert.equal(payload.requestId,'legacy-submission-id-0001','Un ancien envoi sans date conserve son identifiant après la mise à jour');
   assert.equal(server.cells[6][4], 8.99);

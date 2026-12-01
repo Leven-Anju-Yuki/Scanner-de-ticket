@@ -94,8 +94,12 @@ var CoutureDashboard = (function () {
     $('bilanExport').disabled = !snapshot; $('bilanPrint').disabled = !snapshot;
   }
   // Une réponse tardive ne peut pas réafficher les données après déconnexion.
-  async function refresh() {
-    if (loading) return;
+  let refreshTask=null;
+  function refresh(force=false) {
+    if(refreshTask)return force===true ? refreshTask.then(()=>refresh()) : refreshTask;
+    refreshTask=load().finally(()=>{refreshTask=null;});return refreshTask;
+  }
+  async function load() {
     if (!CoutureHistory.isConnected()) { status(snapshot ? 'Copie locale affichée. Connecte-toi pour actualiser.' : 'Connecte-toi avec Google pour charger ton bilan privé.'); return; }
     const current = ++sequence; loading = true; $('bilanRefresh').disabled = true; $('bilanView').setAttribute('aria-busy', 'true'); status('Lecture du bilan dans Google Sheets…');
     try {
@@ -127,6 +131,6 @@ var CoutureDashboard = (function () {
   overrides = readLocal(categoryKey, {});
   function connected() { $('bilanConnect').hidden = true; $('bilanDisconnect').hidden = false; if (active) refresh(); }
   // Appelé seulement après la confirmation « ok » du serveur d'enregistrement.
-  function afterSave() { if (CoutureHistory.isConnected()) refresh(); else if (snapshot) status('Une tenue a été enregistrée : reconnecte-toi pour actualiser le bilan.'); }
+  function afterSave() { if (CoutureHistory.isConnected()) return refresh(true); else if (snapshot) status('Une tenue a été enregistrée : reconnecte-toi pour actualiser le bilan.'); }
   return { connected, disconnected, afterSave, open };
 })();

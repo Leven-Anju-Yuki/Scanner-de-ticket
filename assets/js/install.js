@@ -60,7 +60,10 @@ if ("serviceWorker" in navigator) {
        if (force) updateStatus.textContent = "Recherche de la dernière version…";
        await registration.update(); activateWaiting();
        if (pendingRefresh) safeRefresh(force);
-       else if (force) updateStatus.textContent = registration.installing || registration.waiting ? "Nouvelle version en cours de téléchargement…" : "Application à jour.";
+       else if (force) {
+         if(registration.installing || registration.waiting)updateStatus.textContent='Nouvelle version en cours de téléchargement…';
+         else { pendingRefresh=true;updateStatus.textContent='Rechargement de la dernière version, saisie conservée…';safeRefresh(true); }
+       }
      } catch (_) { if (force) updateStatus.textContent = "Vérification impossible pour le moment. Réessaie avec une connexion Internet."; }
    }
    updateButton.onclick = () => { if (pendingRefresh) return safeRefresh(true); return check(true); };

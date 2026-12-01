@@ -111,8 +111,8 @@ var AtelierLibrary = (function () {
       if(accordion.open)detail(outfit,host);list.appendChild(accordion);
     });
   }
-  function refresh(seed) {
-    if(refreshTask)return refreshTask;
+  function refresh(seed, force = false) {
+    if(refreshTask)return force ? refreshTask.then(()=>refresh()) : refreshTask;
     refreshTask=load(seed).finally(()=>{refreshTask=null;});return refreshTask;
   }
   async function load(seed) {
@@ -160,5 +160,5 @@ var AtelierLibrary = (function () {
   snapshot=local(cacheKey,null);if(!Array.isArray(snapshot?.outfits)||!Array.isArray(snapshot?.records)||!Number.isFinite(Date.parse(snapshot?.syncedAt)))snapshot=null;
   if(snapshot?.outfits.some(row=>/^demo-/.test(row.id))){snapshot=null;try{localStorage.removeItem(cacheKey);}catch(_){}}
   drafts=local(draftKey,{});if(!drafts||Array.isArray(drafts)||typeof drafts!=='object')drafts={};
-  return{open,connected,ready,disconnected,refresh,focus,saveDrafts,isSaving:()=>saving.size>0,afterSave:()=>{if(active)refresh();}};
+  return{open,connected,ready,disconnected,refresh,focus,saveDrafts,isSaving:()=>saving.size>0,afterSave:()=>refresh(undefined,true)};
 })();

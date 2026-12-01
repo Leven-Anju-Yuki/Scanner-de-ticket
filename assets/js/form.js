@@ -170,9 +170,11 @@ async function sendToSheets() {
     }
     status.textContent = confirmation?.warning || "Tableau enregistré dans Sheets. Tu peux encore le consulter sur le site.";
     sheetLink.hidden = false;
-    if (typeof CoutureDashboard !== "undefined") CoutureDashboard.afterSave();
-    if (typeof AtelierLibrary !== 'undefined') AtelierLibrary.afterSave();
-    if (typeof CoutureHistory !== "undefined") CoutureHistory.afterSave(rows);
+    await Promise.allSettled([
+      typeof CoutureDashboard !== 'undefined' ? CoutureDashboard.afterSave() : null,
+      typeof AtelierLibrary !== 'undefined' ? AtelierLibrary.afterSave() : null,
+      typeof CoutureHistory !== 'undefined' ? CoutureHistory.afterSave(rows) : null
+    ]);
     alert(confirmation?.warning || "Envoyé avec succès ✅");
   } catch (error) {
     status.textContent = "Enregistrement non confirmé : " + error.message + ". Vérifie la feuille avant de réessayer.";

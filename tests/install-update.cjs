@@ -18,7 +18,7 @@ async function app(options={}){
  a=await app({failSave:true});a.activate();assert.deepEqual(a.order,['save']);assert.match(a.elements.appUpdateStatus.textContent,/sauvegarde locale/);
  const library={busy:true};a=await app({library});a.activate();assert.deepEqual(a.order,[]);library.busy=false;a.windowEvents['atelier:save-state']();assert.deepEqual(a.order,['save','library','reload']);
  a=await app({library:{failSave:true}});a.activate();assert.deepEqual(a.order,['save','library']);assert.match(a.elements.appUpdateStatus.textContent,/brouillon/);
- a=await app();await a.elements.updateApp.onclick();assert.equal(a.updates(),2);assert.equal(a.elements.appUpdateStatus.textContent,'Application à jour.');
+ a=await app();await a.elements.updateApp.onclick();assert.equal(a.updates(),2);assert.match(a.elements.appUpdateStatus.textContent,/Rechargement/);assert.deepEqual(a.order,['save','reload'],'Le bouton recharge aussi une page ancienne déjà contrôlée par le dernier worker');
  a=await app({firstInstall:true});a.activate();assert.deepEqual(a.order,[],'Pas de rechargement à la première installation');
  a=await app({waiting:true});assert.ok(a.messages.some(msg=>msg.type==='ACTIVATE_UPDATE'));a.advance();a.windowEvents.focus();await new Promise(resolve=>setImmediate(resolve));assert.equal(a.updates(),2,'Rechercher à nouveau au retour dans l’application');
  console.log('OK : brouillon enregistré avant actualisation, attente pendant scan/envoi/saisie, reprise au retour et migration du worker en attente.');

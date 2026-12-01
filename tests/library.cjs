@@ -36,6 +36,10 @@ class Element {
  assert.equal(get('outfitSave-robe:1').disabled,true,'Ne pas proposer un second envoi apres confirmation');
  readFail=false;await ctx.AtelierLibrary.refresh();assert.equal(get('outfitDirty-robe:1').hidden,true);
  const item={values:['','','','1,5 m','','9,99']};ctx.AtelierLibraryCore.recalculate(item);assert.equal(item.values[4],'14.99');item.formulaColumns=[false,false,false,false,true];item.values[4]='calculé';ctx.AtelierLibraryCore.recalculate(item);assert.equal(item.values[4],'calculé');
+
+ ctx.AtelierLibrary.open(false);let readsBefore=0;const realRead=ctx.CoutureHistory.readOutfits;ctx.CoutureHistory.readOutfits=async()=>{readsBefore++;return realRead();};
+ await ctx.AtelierLibrary.afterSave();assert.equal(readsBefore,1,'Relire les tenues meme lorsque le scanner est affiche');
+ pending=new Promise(resolve=>release=resolve);const early=ctx.AtelierLibrary.refresh();await new Promise(setImmediate);const beforeQueued=readsBefore;const queued=ctx.AtelierLibrary.afterSave();pending=null;release();await early;await queued;assert.equal(readsBefore,beforeQueued+1,'Une sauvegarde pendant une lecture provoque une nouvelle lecture apres celle deja en cours');
  pending=new Promise(resolve=>release=resolve);const waiting=ctx.AtelierLibrary.refresh();connected=false;ctx.AtelierLibrary.disconnected();release();await waiting;assert.equal(ids.outfitList.children.length,0);assert.equal(storage.has('couture:library:v1'),false);
  console.log('OK : accordéons éditables, brouillon sans envoi, reprise après erreur, sauvegarde authentifiée, références intactes, calculs et déconnexion pendant lecture.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

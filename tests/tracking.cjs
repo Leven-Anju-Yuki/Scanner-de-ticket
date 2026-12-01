@@ -71,3 +71,8 @@ console.log('OK : dates françaises courtes, objets Date et numéros Sheets cons
  const before=native.slice();assert.throws(()=>t.trackingSortByPurchase(book),/même nom/);assert.deepEqual(native,before,'Ne pas inverser des homonymes et leurs identifiants');
 }
 console.log('OK : tri stable par achat, fiches sans date en bas et deplacement des blocs entiers sans perte.');
+{
+ const imported=harness();let sorts=0;imported.context.trackingTrySort=()=>{sorts++;return 0;};
+ const added=imported.context.appendOutfit(imported.sheet,payload);imported.context.trackSavedOutfit(imported.sheet,added,payload);
+ assert.equal(sorts,1,'Un nouveau ticket enregistré déclenche lui aussi le tri des achats');
+}

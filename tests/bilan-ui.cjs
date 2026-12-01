@@ -22,6 +22,8 @@ class Element{
  ids.bilanSearch.value='absent';ids.bilanSearch.events.input();assert.equal(ids.bilanRows.children.length,0);ids.bilanSearch.value='';ids.bilanSearch.events.input();
  fail=true;await ids.bilanRefresh.click();assert.match(ids.bilanStatus.textContent,/non confirmée/);assert.equal(ids.bilanRows.children.length,1,'La panne conserve la copie précédente');fail=false;
  ctx.CoutureDashboard.afterSave();await new Promise(setImmediate);assert.equal(calls,3,'Une confirmation d’envoi provoque une nouvelle lecture');
+
+ pending=new Promise(resolve=>release=resolve);const early=ids.bilanRefresh.click();await new Promise(setImmediate);const beforeQueued=calls;const queued=ctx.CoutureDashboard.afterSave();pending=null;release();await early;await queued;assert.equal(calls,beforeQueued+1,'Relire le bilan apres une sauvegarde survenue pendant sa lecture');
  pending=new Promise(resolve=>release=resolve);const waiting=ids.bilanRefresh.click();connected=false;ctx.CoutureDashboard.disconnected();release();await waiting;assert.equal(ids.bilanRows.children.length,0);assert.equal(storage.has('couture:bilan:v1'),false,'Aucune réponse tardive ni copie privée après déconnexion');
  console.log('OK : navigation, connexion, rendu, filtre, cache confirmé, échec réseau conservant la copie, actualisation après envoi et course déconnexion/réponse.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

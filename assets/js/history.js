@@ -121,8 +121,8 @@ var CoutureHistory = (function () {
     return { action: "merge", targetId: selected.id, targetVersion: selected.version, decisions, googleAccessToken: token() };
   }
   function afterSave(rows) {
-    if (selected) { lastSaved = JSON.stringify([selected.id, rows]); choices.clear(); connect(); }
-    else if (outfits.length) connect();
+    if (selected) { lastSaved = JSON.stringify([selected.id, rows]); choices.clear(); }
+    if(token())return connect();
   }
   async function initGoogle() {
     try {

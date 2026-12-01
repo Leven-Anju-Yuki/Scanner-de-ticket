@@ -173,6 +173,7 @@ function trackSavedOutfit(sheet, result, data, now) {
   const modified = fresh ? '' : at;
   trackingWriteInfo(book, block, { category, date }, modified, created);
   trackingWriteBlock(sheet, block, { category, date, created, modified });
+  trackingTrySort(book);
   trackingPositionCharts(book);
 }
 function trackBilanCorrection(book, id, category, date, now) {
@@ -217,7 +218,6 @@ function onEdit(e) {
         trackingWriteBlock(sheet, block, { category, date, created, modified });
         if(purchaseEdited || touches(9))purchaseChanged=true;
       }
-      trackingPositionCharts(e.source);
     } else if (name === BILAN_INFO_SHEET && e.range.getLastRow() > 1 && firstColumn <= 8 && lastColumn >= 3) {
       const infos = readBilanInfos(e.source);
       for (const [id, info] of infos) {
@@ -234,6 +234,8 @@ function onEdit(e) {
         if(touches(5))purchaseChanged=true;
       }
     }
-    if(purchaseChanged){trackingTrySort(e.source);trackingPositionCharts(e.source);}
+    if(purchaseChanged)trackingTrySort(e.source);
+    // Le placement des graphiques ne doit jamais empêcher le tri des fiches.
+    try { trackingPositionCharts(e.source); } catch(error) { console.error('Placement des graphiques : '+error.message); }
   } finally { lock.releaseLock(); }
 }
