@@ -29,19 +29,19 @@
   <meta property="og:site_name" content="Tissu Planner" />
 
   <!-- Installation de l’application -->
-  <link rel="manifest" href="manifest.json?v=20261201-9" />
+  <link rel="manifest" href="manifest.json?v=20261201-10" />
   <meta name="theme-color" content="#211827" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" href="assets/image/logo-atelier-192.png" />
 
   <!-- Icônes de l’application -->
-  <link rel="icon" href="assets/image/logo-atelier-48.png?v=20261201-9" type="image/png" />
+  <link rel="icon" href="assets/image/logo-atelier-48.png?v=20261201-10" type="image/png" />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Lily+Script+One&display=swap" rel="stylesheet">
   <!-- Feuilles de style -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261201-9" />
-  <link rel="stylesheet" href="assets/css/bilan.css?v=20261201-9">
-  <link rel="stylesheet" href="assets/css/atelier.css?v=20261201-9">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261201-10" />
+  <link rel="stylesheet" href="assets/css/bilan.css?v=20261201-10">
+  <link rel="stylesheet" href="assets/css/atelier.css?v=20261201-10">
 </head>
 <body class="atelier-app" data-view="tenues">
 <aside id="rotatePrompt" class="rotate-prompt" role="region" aria-labelledby="rotateTitle">
@@ -54,13 +54,13 @@
   </div>
 </aside>
 
-<header class="app-header"><img class="brand-mark" src="assets/image/logo-atelier-512.png?v=20261201-9" width="64" height="64" alt="Emblème du scanner couture"><div><p class="eyebrow">UN FIL, UNE IDÉE, UNE CRÉATION</p><h1>Mon atelier couture</h1><p>Tes tissus, tes projets, tes petites fiertés.</p></div><div class="header-actions"><button id="atelierConnect" type="button" disabled>Connexion Google</button><button id="atelierDisconnect" type="button" hidden>Se déconnecter</button></div></header>
+<header class="app-header"><img class="brand-mark" src="assets/image/logo-atelier-512.png?v=20261201-10" width="64" height="64" alt="Emblème du scanner couture"><div><p class="eyebrow">UN FIL, UNE IDÉE, UNE CRÉATION</p><h1>Mon atelier couture</h1><p>Tes tissus, tes projets, tes petites fiertés.</p></div><div class="header-actions"><button id="atelierConnect" type="button" disabled>Connexion Google</button><button id="atelierDisconnect" type="button" hidden>Se déconnecter</button></div></header>
 
 
 
 <nav class="main-nav" aria-label="Navigation principale"><button id="showLibrary" type="button" aria-current="page"><span aria-hidden="true">✦</span> Mes tenues</button><button id="showScanner" type="button"><span aria-hidden="true">✂</span> Scanner un ticket</button><button id="showBilan" type="button"><span aria-hidden="true">◔</span> Mon bilan</button></nav>
 <section id="libraryView" class="atelier-view library-view" aria-labelledby="libraryTitle" hidden>
-  <header class="page-heading with-lace-helper"><img class="lace-helper" src="assets/image/lapin-dentelle-accueil.png" width="84" height="100" alt="" aria-hidden="true" loading="lazy" decoding="async"><div><p class="eyebrow">LE CARNET DE TES CRÉATIONS</p><h2 id="libraryTitle">Mes tenues</h2><p>Ouvre une tenue, retrouve ses fournitures et reprends ton ouvrage.</p></div><button id="libraryReload" class="secondary-button" type="button">↻ Actualiser</button></header>
+  <header class="page-heading with-lace-helper"><img class="lace-helper" src="assets/image/lapin-dentelle-accueil-rouge.png" width="84" height="100" alt="" aria-hidden="true" loading="lazy" decoding="async"><div><p class="eyebrow">LE CARNET DE TES CRÉATIONS</p><h2 id="libraryTitle">Mes tenues</h2><p>Ouvre une tenue, retrouve ses fournitures et reprends ton ouvrage.</p></div><button id="libraryReload" class="secondary-button" type="button">↻ Actualiser</button></header>
   <div class="library-overview"><p id="libraryCount">Tes tenues, rangées au même endroit.</p><span class="privacy-label">▧ Ton atelier est privé</span></div>
   <div class="library-filters filters-row"><label class="search-field">Rechercher<input id="librarySearch" type="search" placeholder="Une robe, un kimono…"></label><label>Catégorie<select id="libraryCategory"><option value="">Toutes les créations</option><option>Vêtements</option><option>Matériel</option><option>Accessoires et crochet</option><option>Rangement et organisation</option><option>À classer</option></select></label><label>Trier<select id="librarySort"><option value="order">Ordre des achats</option><option value="desc">Budget décroissant</option><option value="asc">Budget croissant</option></select></label></div>
   <div class="library-state"><p id="libraryStatus" role="status" aria-live="polite"></p><p id="librarySync" class="sync-label"></p></div>
@@ -70,7 +70,7 @@
 </section>
 <main id="scannerView">
 <div class="tenue-container">
-  <div class="scan-heading"><h2 class="step-heading"><span>1</span> Scanner le ticket</h2><img class="lace-helper" src="assets/image/lapin-dentelle-guide.png" width="72" height="86" alt="" aria-hidden="true" loading="lazy" decoding="async"></div>
+  <div class="scan-heading"><h2 class="step-heading"><span>1</span> Scanner le ticket</h2><img class="lace-helper" src="assets/image/lapin-dentelle-guide-rouge.png" width="72" height="86" alt="" aria-hidden="true" loading="lazy" decoding="async"></div>
   <div class="scan-actions">
     <label class="scan-choice"><span class="scan-icon" aria-hidden="true">📷</span><span><strong>Prendre une photo</strong><small>Ouvrir l’appareil photo</small></span><input type="file" id="ticketInput" aria-label="Photographier un ticket" accept="image/*" capture="environment"></label>
     <label class="scan-choice"><span class="scan-icon" aria-hidden="true">🖼️</span><span><strong>Importer un ticket</strong><small>Choisir dans tes photos</small></span><input type="file" id="ticketGallery" aria-label="Choisir une photo" accept="image/*"></label>
@@ -171,7 +171,7 @@
 
 </main>
 <section id="bilanView" class="bilan-view" aria-labelledby="bilanTitle" hidden>
-  <header class="bilan-heading page-heading with-lace-helper"><div><p class="eyebrow">UN PEU DE RECUL SUR TES PROJETS</p><h2 id="bilanTitle">Le bilan de mon atelier</h2><p>Où vont tes petits points et ton budget ?</p></div><img class="lace-helper" src="assets/image/lapin-dentelle-guide.png" width="72" height="86" alt="" aria-hidden="true" loading="lazy" decoding="async"></header>
+  <header class="bilan-heading page-heading with-lace-helper"><div><p class="eyebrow">UN PEU DE RECUL SUR TES PROJETS</p><h2 id="bilanTitle">Le bilan de mon atelier</h2><p>Où vont tes petits points et ton budget ?</p></div><img class="lace-helper" src="assets/image/lapin-dentelle-guide-rouge.png" width="72" height="86" alt="" aria-hidden="true" loading="lazy" decoding="async"></header>
   <div class="bilan-actions"><button id="bilanConnect" type="button">Se connecter avec Google</button><button id="bilanDisconnect" type="button" hidden>Se déconnecter</button><button id="bilanRefresh" type="button">Actualiser le bilan</button><button id="bilanPrint" type="button" disabled>Imprimer le bilan</button><button id="bilanExport" type="button" disabled>Exporter pour Excel</button></div>
   <p id="bilanStatus" role="status" aria-live="polite"></p><p id="bilanSync"></p><ul id="bilanWarnings" class="bilan-warnings"></ul>
   <div id="bilanWelcome" class="atelier-empty"><span aria-hidden="true">◔</span><h3>Ton atelier, en un coup d’œil</h3><p>Connecte-toi avec Google pour découvrir ton bilan privé et ses graphiques.</p></div>
@@ -187,26 +187,26 @@
   <details class="bilan-panel bilan-detail"><summary>Détail des montants et classement</summary><p>Pour modifier les articles d’une tenue, ouvre-la dans « Mes tenues ». Une date d’achat unique s’applique au coût total de la création ; laisse-la vide si plusieurs tickets ont des dates différentes.</p><p id="bilanEmpty">Aucune création à afficher.</p><div class="table-scroll"><table class="bilan-table"><thead><tr><th>Création</th><th>Catégorie</th><th>Coût total</th><th>Part du budget</th><th>Date d’achat</th><th>Enregistrement</th></tr></thead><tbody id="bilanRows"></tbody></table></div></details>
   </div>
 </section>
-<footer class="app-footer"><div class="app-update"><button id="updateApp" type="button">↻ Mettre l’application à jour</button><p id="appUpdateStatus" role="status" aria-live="polite"></p><p id="networkStatus" role="status" aria-live="polite"></p></div><details class="app-tools"><summary>Installation et hors connexion</summary><button id="installButton" style="display:none;">📲 Installer l’application</button><p id="installHelp" class="scan-help"></p></details><p id="appVersion" class="app-version">Version 2026.12.01.9</p></footer>
+<footer class="app-footer"><div class="app-update"><button id="updateApp" type="button">↻ Mettre l’application à jour</button><p id="appUpdateStatus" role="status" aria-live="polite"></p><p id="networkStatus" role="status" aria-live="polite"></p></div><details class="app-tools"><summary>Installation et hors connexion</summary><button id="installButton" style="display:none;">📲 Installer l’application</button><p id="installHelp" class="scan-help"></p></details><p id="appVersion" class="app-version">Version 2026.12.01.10</p></footer>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-<script src="assets/js/parser.js?v=20261201-9"></script>
-<script src="assets/js/history-core.js?v=20261201-9"></script>
-<script src="assets/js/form.js?v=20261201-9"></script>
-<script src="assets/js/history.js?v=20261201-9"></script>
-<script src="assets/js/material-memory.js?v=20261201-9"></script>
-<script src="assets/js/bilan-core.js?v=20261201-9"></script>
-<script src="assets/js/bilan-charts.js?v=20261201-9"></script>
-<script src="assets/js/bilan-export.js?v=20261201-9"></script>
-<script src="assets/js/bilan.js?v=20261201-9"></script>
-<script src="assets/js/library-core.js?v=20261201-9"></script>
-<script src="assets/js/creation-photos.js?v=20261201-9"></script>
-<script src="assets/js/library.js?v=20261201-9"></script>
-<script src="assets/js/router.js?v=20261201-9"></script>
+<script src="assets/js/parser.js?v=20261201-10"></script>
+<script src="assets/js/history-core.js?v=20261201-10"></script>
+<script src="assets/js/form.js?v=20261201-10"></script>
+<script src="assets/js/history.js?v=20261201-10"></script>
+<script src="assets/js/material-memory.js?v=20261201-10"></script>
+<script src="assets/js/bilan-core.js?v=20261201-10"></script>
+<script src="assets/js/bilan-charts.js?v=20261201-10"></script>
+<script src="assets/js/bilan-export.js?v=20261201-10"></script>
+<script src="assets/js/bilan.js?v=20261201-10"></script>
+<script src="assets/js/library-core.js?v=20261201-10"></script>
+<script src="assets/js/creation-photos.js?v=20261201-10"></script>
+<script src="assets/js/library.js?v=20261201-10"></script>
+<script src="assets/js/router.js?v=20261201-10"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="CoutureHistory.initGoogle()"></script>
-<script src="assets/js/product-names.js?v=20261201-9"></script>
-<script src="assets/js/ocr.js?v=20261201-9"></script>
-<script src="assets/js/draft.js?v=20261201-9"></script>
-<script src="assets/js/install.js?v=20261201-9"></script>
-<script src="assets/js/orientation.js?v=20261201-9"></script>
+<script src="assets/js/product-names.js?v=20261201-10"></script>
+<script src="assets/js/ocr.js?v=20261201-10"></script>
+<script src="assets/js/draft.js?v=20261201-10"></script>
+<script src="assets/js/install.js?v=20261201-10"></script>
+<script src="assets/js/orientation.js?v=20261201-10"></script>
 </body>
 </html>
