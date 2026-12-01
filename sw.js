@@ -1,19 +1,20 @@
-const CACHE_NAME = "tissu-planner-v41";
-const APP_RELEASE = "20261201-7";
+const CACHE_NAME = "tissu-planner-v42";
+const APP_RELEASE = "20261201-8";
 const FILES_TO_CACHE = [
+ "./assets/js/material-memory.js?v=20261201-8",
  "./assets/image/fond-atelier-couture.jpg",
- "./assets/js/creation-photos.js?v=20261201-7",
- "./assets/js/product-names.js?v=20261201-7",
- "./assets/css/atelier.css?v=20261201-7", "./assets/js/library-core.js?v=20261201-7",
- "./assets/js/library.js?v=20261201-7", "./assets/js/router.js?v=20261201-7",
- "./assets/css/bilan.css?v=20261201-7",
- "./assets/js/bilan-core.js?v=20261201-7", "./assets/js/bilan-charts.js?v=20261201-7",
- "./assets/js/bilan-export.js?v=20261201-7", "./assets/js/bilan.js?v=20261201-7",
- "./", "./index.html", "./manifest.json?v=20261201-7", "./assets/css/style.css?v=20261201-7",
- "./assets/js/ocr.js?v=20261201-7", "./assets/js/parser.js?v=20261201-7", "./assets/js/form.js?v=20261201-7",
- "./assets/js/install.js?v=20261201-7", "./assets/js/history.js?v=20261201-7", "./assets/js/history-core.js?v=20261201-7",
- "./assets/js/draft.js?v=20261201-7", "./assets/js/orientation.js?v=20261201-7",
- "./assets/image/logo-atelier-512.png?v=20261201-7", "./assets/image/logo-atelier-48.png?v=20261201-7",
+ "./assets/js/creation-photos.js?v=20261201-8",
+ "./assets/js/product-names.js?v=20261201-8",
+ "./assets/css/atelier.css?v=20261201-8", "./assets/js/library-core.js?v=20261201-8",
+ "./assets/js/library.js?v=20261201-8", "./assets/js/router.js?v=20261201-8",
+ "./assets/css/bilan.css?v=20261201-8",
+ "./assets/js/bilan-core.js?v=20261201-8", "./assets/js/bilan-charts.js?v=20261201-8",
+ "./assets/js/bilan-export.js?v=20261201-8", "./assets/js/bilan.js?v=20261201-8",
+ "./", "./index.html", "./manifest.json?v=20261201-8", "./assets/css/style.css?v=20261201-8",
+ "./assets/js/ocr.js?v=20261201-8", "./assets/js/parser.js?v=20261201-8", "./assets/js/form.js?v=20261201-8",
+ "./assets/js/install.js?v=20261201-8", "./assets/js/history.js?v=20261201-8", "./assets/js/history-core.js?v=20261201-8",
+ "./assets/js/draft.js?v=20261201-8", "./assets/js/orientation.js?v=20261201-8",
+ "./assets/image/logo-atelier-512.png?v=20261201-8", "./assets/image/logo-atelier-48.png?v=20261201-8",
  "./assets/image/logo-atelier-192.png", "./assets/image/logo-atelier-512.png"
 ];
 self.addEventListener("install", event => {

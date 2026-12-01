@@ -90,7 +90,7 @@ function parseReceipt(text, confidence = 100) {
   if (current) blocks.push(current);
 
   const number = value => Number(value.replace(",", "."));
-  const centimetres = (value, unit) => String(Number((number(value) * (unit.toLowerCase() === "m" ? 100 : 1)).toFixed(4)));
+  const centimetres = (value, unit) => String(Number((number(value) * (unit.toLowerCase() === "m" ? 100 : unit.toLowerCase()==='mm'?0.1:1)).toFixed(4)));
   const articles = blocks.map(block => {
     const source = block.lines.join("\n");
     const warnings = [];
@@ -100,9 +100,9 @@ function parseReceipt(text, confidence = 100) {
       return distinct.length === 1 ? distinct[0] : "";
     }
     const refs = [...source.matchAll(/\br[eé]f(?:[eé]rence)?[\s:.#=-]*([A-Z0-9-]+)/gi)].map(m => m[1]);
-    const width = [...source.matchAll(/\b(?:largeur|laize|larg\.)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(cm|m)\b/gi)]
+    const width = [...source.matchAll(/\b(?:largeur|laize|larg\.)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/gi)]
       .map(m => centimetres(m[1], m[2]));
-    const length = [...source.matchAll(/\b(?:longueur|hauteur|coupe)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(cm|m)\b/gi)]
+    const length = [...source.matchAll(/\b(?:longueur|hauteur|coupe)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/gi)]
       .map(m => centimetres(m[1], m[2]));
     const quantity = [...source.matchAll(/\b(?:quantit[eé]|qt[eé]|qty)\.?\s*[:=]?\s*(\d+(?:[.,]\d+)?)/gi)].map(m => String(number(m[1])));
     const rates = [...source.matchAll(/(?:\bprix\s+unitaire|\bp\.?u\.?|\bprix\s*(?:au|\/)\s*m[²2]?)\s*[:=]?\s*(\d+(?:[.,]\d{2}))/gi)].map(m => String(number(m[1])));
@@ -193,13 +193,17 @@ function parseStructuredReceipt(lines, confidence) {
     const ref = header.match(/^(\d{5,8})\s*\/\s*/);
     let name = header.replace(/^\d{5,8}\s*\/\s*/, "").replace(/\s+(?:L\d{2,3}|L[I1]\d{2}|\d+MM|\d+PES|\d+GR\/M2|HORS\b).*$/i, "").trim();
     const width = header.match(/\bL(\d{2,3})\b/i);
-    const ribbon = /ruban|dentelle|guipure|d[eé]passant|satin\s+double\s+face|[eé]lastique/i.test(header);
-    const millimetres = header.match(ribbon ? /\b(\d+(?:[,.]\d+)?)\s*(MM|HH|KK)\b/i : /\b(\d+(?:[,.]\d+)?)\s*(MM)\b/i);
-    if(millimetres)name=name.replace(/\b\d+(?:[,.]\d+)?\s*(?:MM|HH|KK)\b/i,'').trim();
+    const ribbon = /ruban|dentelle|gu[i1l]pure|d[eé]passant|satin|[eé]last[i1l]que|biais|galon|passe[ -]?poil|cordon|sangle/i.test(header);
+    const millimetres = header.match(ribbon ? /\b(\d+(?:[,.]\d+)?)\s*([MHKN]\s*[MHKN]|RNM|MRN|RNRN)\b/i : /\b(\d+(?:[,.]\d+)?)\s*(MM|M\s+M)\b/i);
+    const zipper = /fermeture|glissi[eè]re|\bzip\b/i.test(header);
+    const zipperSize=zipper?header.match(/\b(\d+(?:[,.]\d+)?)\s*(CM|C\s+M)\b/i):null;
+    if(millimetres)name=name.replace(millimetres[0],'').trim();
+    if(zipperSize)name=name.replace(zipperSize[0],'').trim();
     const rest = parts.slice(1).join(" ");
     const multiplication = rest.match(/(\d+(?:[.,]\d+)?)\s*(cm|mm|m|n)?\s*x\s*=?\s*/i);
     const warnings = [];
-    if(millimetres&&millimetres[2].toUpperCase()!=='MM')warnings.push('Largeur : '+millimetres[0]+' semble être '+millimetres[1]+' mm, soit '+(Number(millimetres[1].replace(',','.'))/10)+' cm. Vérifie sur le ticket.');
+    if(millimetres&&millimetres[2].toUpperCase().replace(/\s/g,'')!=='MM')warnings.push('Largeur : '+millimetres[0]+' semble être '+millimetres[1]+' mm, soit '+(Number(millimetres[1].replace(',','.'))/10)+' cm. Vérifie sur le ticket.');
+    if(zipperSize)warnings.push('La taille de la fermeture ('+zipperSize[1]+' cm) est placée dans Largeur / taille ; la quantité reste séparée.');
     let taille = "", tarif = "", paid = "";
     if (multiplication) {
       const amount = Number(multiplication[1].replace(",", "."));
@@ -214,7 +218,7 @@ function parseStructuredReceipt(lines, confidence) {
     } else warnings.push("Longueur ou quantité non reconnue.");
     const secondary = rest.slice(0, multiplication?.index ?? rest.length).trim();
     const article = { nom: cleanProductName(name), reference: ref ? ref[1] : secondary,
-      largeur: width ? width[1] : millimetres ? String(Number(millimetres[1].replace(",", ".")) / 10) : "",
+      largeur: width ? width[1] : millimetres ? String(Number(millimetres[1].replace(",", ".")) / 10) : zipperSize ? String(Number(zipperSize[1].replace(',','.'))) : "",
       taille, prixUnitaire: tarif, prix: paid, source, warnings, ocr: true };
     if (article.nom !== name) warnings.push("Nom nettoyé des chiffres : vérifier les lettres avec le ticket.");
     if (ref && secondary) warnings.push("Code secondaire conservé dans le texte lu : " + secondary);

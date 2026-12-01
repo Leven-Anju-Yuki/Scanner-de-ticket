@@ -26,6 +26,7 @@ var CoutureHistory = (function () {
       const result = await api({ action: "history" });
       if (version !== sessionVersion || !token()) return;
       outfits = result.outfits;
+      if(typeof AtelierMaterials!=='undefined'&&AtelierMaterials)AtelierMaterials.seed(outfits);
       byId("historyConnect").hidden = true;
       byId("historyReload").hidden = false;
       byId("historyDisconnect").hidden = false;
@@ -151,6 +152,7 @@ var CoutureHistory = (function () {
   function disconnect() {
     sessionVersion++;
     googleToken = ""; expiresAt = 0; outfits = []; selected = null; choices.clear(); lastSaved = "";
+    if(typeof AtelierMaterials!=='undefined'&&AtelierMaterials)AtelierMaterials.clear();
     if (typeof CoutureDashboard !== "undefined") CoutureDashboard.disconnected();
     if (typeof AtelierLibrary !== 'undefined') AtelierLibrary.disconnected();
     renderMatches(); refresh();

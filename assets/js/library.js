@@ -55,7 +55,7 @@ var AtelierLibrary = (function () {
     }
     const scroll = node('div', null, 'outfit-table-scroll'); scroll.tabIndex = 0; scroll.setAttribute('role','region'); scroll.setAttribute('aria-label','Articles de ' + outfit.name);
     const table = node('table', null, 'outfit-table'), thead = node('thead'), head = node('tr');
-    const labels = ['Article','Référence','Largeur (cm)','Longueur / quantité','Tarif','Prix payé','Note'];
+    const labels = ['Article','Référence','Largeur / taille (cm)','Longueur / quantité','Tarif','Prix payé','Note'];
     labels.forEach(label => head.appendChild(node('th',label))); thead.appendChild(head); table.appendChild(thead);
     const body = node('tbody');
     current.items.forEach((item,index) => {
@@ -74,6 +74,12 @@ var AtelierLibrary = (function () {
         if ([2,3,4,5].includes(canonical)) control.inputMode = 'decimal';
         if (canonical === 4) control.className = 'paid-input';
         cell.appendChild(control); tr.appendChild(cell);
+        if(canonical===0&&typeof AtelierMaterials!=='undefined'&&AtelierMaterials){
+          const suggest=node('button','Retrouver la référence','text-button'),results=node('div',null,'material-inline');suggest.type='button';suggest.disabled=disabled;
+          suggest.addEventListener('click',()=>AtelierMaterials.offer({name:control.value,reference:current.items[index].values[1],width:current.items[index].values[2]},item=>{
+            const editing=changed(outfit).items[index];if(!editing.values[1].trim())editing.values[1]=item.reference;if(!editing.values[2].trim())editing.values[2]=item.width;mark(outfit);detail(outfit,host);
+          },results));cell.append(suggest,results);
+        }
         if(note&&item.row===null){const remove=node('button','Retirer ce nouvel article','text-button');remove.type='button';remove.disabled=disabled;remove.addEventListener('click',()=>{changed(outfit).items.splice(index,1);saveDrafts();detail(outfit,host);mark(outfit);});cell.appendChild(remove);}
       }); body.appendChild(tr);
     });
@@ -123,6 +129,7 @@ var AtelierLibrary = (function () {
       if(epoch!==session||!CoutureHistory.isConnected())return;
       if(!Array.isArray(history.outfits)||bilan.ok!==true||!Array.isArray(bilan.records))throw Error('Réponse inattendue du classeur.');
       snapshot={outfits:history.outfits,records:bilan.records,syncedAt:bilan.syncedAt};
+      if(typeof AtelierMaterials!=='undefined'&&AtelierMaterials)AtelierMaterials.seed(history.outfits);
       const saved=new Map(all().map(outfit=>[outfit.infoId,outfit]));
       for(const[id,draft]of Object.entries(drafts))if(saved.has(id)&&(draft.confirmed||AtelierLibraryCore.matchesSaved(saved.get(id),draft)))delete drafts[id];saveDrafts();
       const stored=store(cacheKey,snapshot);render();status(stored?'Tes tenues sont à jour. Ouvre un tableau pour le consulter ou le modifier.':'Tenues actualisées. La copie hors ligne n’a pas pu être conservée.');return true;

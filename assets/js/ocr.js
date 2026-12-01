@@ -178,6 +178,7 @@ function importReceipt(text, confidence, fileKey = "") {
     ? added + " article(s) proposé(s). Vérifie les noms, mesures et prix avant l’envoi."
     : "Aucun article identifiable. Consulte le texte lu et saisis les informations manuellement.";
   if (typeof CoutureDraft !== "undefined") CoutureDraft.save();
+  if(typeof AtelierMaterials!=='undefined'&&AtelierMaterials)AtelierMaterials.refresh();
   return added;
 }
 

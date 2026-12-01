@@ -132,3 +132,6 @@
 
 /* Conserver toute la composition du logo retenu, sans recadrage circulaire. */
 @media screen{.atelier-app .brand-mark{border-radius:16px;padding:0;border-color:#967ca9;background:#100e14;box-shadow:0 0 0 5px #967ca910,0 8px 30px #0005}}
+
+/* Les titres restent visibles dans chaque tableau pendant sa saisie. */
+@media screen{.atelier-app .table-scroll,.atelier-app .outfit-table-scroll{max-height:65vh;overflow:auto;overscroll-behavior:contain}.atelier-app .tenue-table th,.atelier-app .outfit-table th{position:sticky;top:0;z-index:4;background:#34213e;box-shadow:0 2px 0 #967ca9}.material-memory{margin:22px 0;padding:18px;border:1px dashed #795b88;border-radius:12px;background:#211729}.material-memory>p,.material-match p{font-size:14px}.material-match{padding:14px;margin:12px 0;background:#302438;border-radius:9px;border:1px solid #675072}.material-match small{display:block;color:#d0bedc;margin-bottom:12px}.material-inline .material-match{padding:8px;min-width:190px}.atelier-app .material-inline button{font-size:12px}.material-inline p{font-size:13px}}

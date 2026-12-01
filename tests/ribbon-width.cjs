@@ -6,3 +6,7 @@ for(const unit of ['HH','KK']){const parsed=ctx.parseReceipt(text.replace(/MM/g,
 const unknown=ctx.parseReceipt('* 123456/ARTICLE INCONNU 38HH\n1 x 2,00 2,00');assert.equal(unknown.articles[0].largeur,'','Ne pas interpréter HH en dehors du contexte ruban');
 const wrong=ctx.parseReceipt(text.replace('4,40 8,80','4,40 6,40'));assert.equal(wrong.total,103.41);assert.ok(wrong.warnings.some(w=>w.includes('103,41')&&w.includes('105,81')),'Signaler la différence sans inventer un prix pour équilibrer le total');
 console.log('OK : 12 lignes distinctes, deux rubans identiques conservés, MM/HH/KK en largeur, longueurs et prix inchangés, total 105,81 € et écart 103,41 € signalé.');
+
+const jupe=fs.readFileSync('tests/fixtures/ticket-petite-jupe.txt','utf8');const parsedJupe=ctx.parseReceipt(jupe);assert.equal(parsedJupe.articles.length,6);assert.equal(parsedJupe.total,22.33);assert.equal(parsedJupe.articles[1].largeur,'2.5');assert.equal(parsedJupe.articles[2].largeur,'3.5');assert.equal(parsedJupe.articles[3].largeur,'15');assert.equal(parsedJupe.articles[3].taille,'1');assert.equal(parsedJupe.articles[3].prix,'1.5');assert.equal(ctx.parseReceiptDate(jupe).date,'2024-07-19');
+for(const unit of ['M M','MN','HM','MK','RNM','MRN']){const parsed=ctx.parseReceipt(jupe.replace(/MM/g,unit));assert.equal(parsed.articles[1].largeur,'2.5',unit);assert.equal(parsed.articles[2].largeur,'3.5',unit);assert.equal(parsed.total,22.33);}
+console.log('OK : petite jupe, six articles, 22,33 euros, fermeture 15 cm pour une piece et millimetres convertis en cm.');
